@@ -7,10 +7,14 @@ threshold) and sees two things:
     2. how the policy does across the economic scenarios.
 '''
 
+import io
+import threading
+
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import seaborn as sns
+from matplotlib.figure import Figure
 
 from card_risk.simulator.cashflows import CardEconomics
 from card_risk.simulator.economy import ECONOMIC_SCENARIOS, simulate_macro_path
@@ -254,6 +258,29 @@ def evaluate_policy_on_expected_path(
     return simulator.evaluate(policy, simulate_macro_path(scenario, n_quarters, with_noise=False))
 
 
+# matplotlib's style settings are shared by the whole process, while a dashboard server draws
+# for several visitors at once in different threads. One lock around drawing and rendering
+# keeps one visitor's chart from being drawn with another's half-applied style. The charts
+# are plain Figure objects, not pyplot figures, so nothing is left open on a long-running server.
+CHART_LOCK = threading.RLock()
+
+
+def render_chart_png(plot_function, *args, dpi: int = 200) -> bytes:
+    '''
+    Draws a chart and returns it as a PNG image, safely when several threads draw at once.
+    :param plot_function: one of the plot_* functions in this module
+    :param args: its arguments
+    :param dpi: image resolution
+    :return: PNG bytes
+    '''
+    buffer = io.BytesIO()
+    with CHART_LOCK:
+        fig = plot_function(*args)
+        with plt.rc_context(CHART_STYLE):
+            fig.savefig(buffer, format="png", dpi=dpi)
+    return buffer.getvalue()
+
+
 def plot_policy_among_random_policies(df_policies: pd.DataFrame, policy_npv: float, scenario: str):
     '''
     Density of NPV across random policies in one scenario, with the user's policy marked.
@@ -265,7 +292,8 @@ def plot_policy_among_random_policies(df_policies: pd.DataFrame, policy_npv: flo
     percentile = 100 * (df_policies["npv"] < policy_npv).mean()
     color = SCENARIO_COLORS[scenario]
     with plt.rc_context(CHART_STYLE):
-        fig, ax = plt.subplots(figsize=(7, 4.5))
+        fig = Figure(figsize=(7, 4.5))
+        ax = fig.subplots()
         sns.kdeplot(df_policies["npv"] / 1e6, fill=True, color=color, alpha=0.22, linewidth=1.6, ax=ax)
         ax.axvline(policy_npv / 1e6, color=INK, linewidth=2)
         ax.axvline(0, color=MUTED, linestyle=":", linewidth=1)
@@ -300,7 +328,8 @@ def plot_policy_across_scenarios(df_paths: pd.DataFrame):
     '''
     data = df_paths.assign(npv_millions=df_paths["npv"] / 1e6)
     with plt.rc_context(CHART_STYLE):
-        fig, ax = plt.subplots(figsize=(7, 4.5))
+        fig = Figure(figsize=(7, 4.5))
+        ax = fig.subplots()
         sns.boxplot(
             data=data,
             x="scenario",
@@ -315,18 +344,20 @@ def plot_policy_across_scenarios(df_paths: pd.DataFrame):
             boxprops={"alpha": 0.3},
             ax=ax,
         )
-        sns.stripplot(
-            data=data,
-            x="scenario",
-            y="npv_millions",
-            hue="scenario",
-            order=SCENARIO_ORDER,
-            palette=SCENARIO_COLORS,
-            legend=False,
-            size=3.5,
-            alpha=0.75,
-            ax=ax,
-        )
+        # One dot per macro path, spread sideways by a fixed amount so the same policy always
+        # draws the same picture (seaborn's stripplot would use the global random state).
+        jitter = np.random.default_rng(0)
+        for position, scenario in enumerate(SCENARIO_ORDER):
+            npv = data.loc[data["scenario"] == scenario, "npv_millions"]
+            ax.scatter(
+                position + jitter.uniform(-0.12, 0.12, len(npv)),
+                npv,
+                s=14,
+                color=SCENARIO_COLORS[scenario],
+                alpha=0.75,
+                linewidths=0,
+                zorder=3,
+            )
         ax.axhline(0, color=MUTED, linestyle=":", linewidth=1)
         labels = [
             f"{SCENARIO_LABELS[s]}\n{ECONOMIC_SCENARIOS[s].probability:.0%} likely" for s in SCENARIO_ORDER

@@ -104,3 +104,26 @@ def test_bundled_dashboard_population_has_what_the_dashboard_needs():
     assert list(bundled.columns) == DASHBOARD_COLUMNS
     assert len(bundled) > 10_000 and not bundled.isna().any().any()
     assert bundled[[c for c in DASHBOARD_COLUMNS if c.startswith("pd_")]].stack().between(0, 1).all()
+
+
+def test_charts_render_the_same_when_many_threads_draw_at_once(simulator, df_paths):
+    # A dashboard server draws for several visitors in different threads. Every render of the
+    # same chart must come out identical, whatever else is being drawn at the same moment.
+    from concurrent.futures import ThreadPoolExecutor
+
+    import matplotlib.pyplot as plt
+
+    from card_risk.simulator.explorer import render_chart_png
+
+    df_policies = simulate_random_policies(simulator, "benign", 20, POLICY.n_bands, N_QUARTERS, seed=1)
+    jobs = [
+        (plot_policy_among_random_policies, df_policies, 1e6, "benign"),
+        (plot_policy_across_scenarios, df_paths),
+    ]
+    expected = [render_chart_png(*job, dpi=60) for job in jobs]
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        rendered = list(pool.map(lambda i: render_chart_png(*jobs[i % 2], dpi=60), range(24)))
+    assert all(png == expected[i % 2] for i, png in enumerate(rendered))
+    assert expected[0][:8] == b"\x89PNG\r\n\x1a\n"
+    assert not plt.get_fignums()  # nothing is left open in pyplot

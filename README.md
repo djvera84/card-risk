@@ -4,6 +4,8 @@ Credit card risk modeling, end to end: a **transaction fraud model** on 786k rea
 
 Everything is a tested Python package with a command line pipeline; the notebooks are the exploration and the narrative.
 
+**Live demo:** [try the credit policy simulator](https://credit-policy-simulator.streamlit.app/?embed=true) in your browser.
+
 > **About this project.** This is a personal project, not a production system: a simplified example of how I would approach these problems and design such a system. I built it after leaving Capital One, using Claude Code. At Capital One I led the development of a production portfolio simulator for the bank's credit managers, which was adopted into its Credit College curriculum. This project is a separate, independent version and contains no Capital One code, models, internal data or other proprietary information. The applicant population, loss model and economic scenarios are synthetic, with illustrative parameters chosen to fall in typical public ranges. The only outside data is a public dataset: the transaction file Capital One released publicly for its recruiting challenge, freely available on GitHub.
 
 | | Data | Model | Out-of-time result |
@@ -41,7 +43,7 @@ The best policies depend on the economy. In a benign economy they approve more a
 
 ### Try a policy yourself
 
-`make dashboard` opens the simulator in the browser. Pick the underwriting model that scores the applicants, set a credit line and APR for each score decile and an approve threshold, and it shows where your policy lands among 300 random policies in a chosen scenario, and how it does across all four scenarios. It is a demo, not a production system: results are computed on the fly, so each change takes a few seconds.
+The simulator runs as a [live demo](https://credit-policy-simulator.streamlit.app/?embed=true), and `make dashboard` opens the same thing locally. Pick the underwriting model that scores the applicants, set a credit line and APR for each score decile and an approve threshold, and it shows where your policy lands among 300 random policies in a chosen scenario, and how it does across all four scenarios. It is a demo, not a production system: results are computed on the fly, so each change takes a few seconds.
 
 ![Credit policy dashboard](docs/images/dashboard.png)
 

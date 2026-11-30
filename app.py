@@ -29,6 +29,7 @@ from card_risk.simulator.explorer import (
     make_simulator_for_model,
     plot_policy_across_scenarios,
     plot_policy_among_random_policies,
+    render_chart_png,
     simulate_random_policies,
     summarize_policy,
     summarize_policy_by_scenario,
@@ -214,9 +215,9 @@ with left:
     )
     policy_npv = evaluate_policy_on_expected_path(simulator, policy, scenario, n_quarters)["npv"]
     random_policies = load_random_policies(model, scenario, n_bands, n_quarters)
-    st.pyplot(plot_policy_among_random_policies(random_policies, policy_npv, scenario))
+    st.image(render_chart_png(plot_policy_among_random_policies, random_policies, policy_npv, scenario))
 with right:
-    st.pyplot(plot_policy_across_scenarios(df_paths))
+    st.image(render_chart_png(plot_policy_across_scenarios, df_paths))
 
 left, right = st.columns(2)
 left.caption(
