@@ -16,10 +16,17 @@ import pandas as pd
 import streamlit as st
 from matplotlib import font_manager
 
-# Always run the card_risk package from this checkout. A hosted server installs the package once
-# and only reinstalls when requirements.txt changes, so without this line a new app.py could be
-# paired with an old copy of the package.
-sys.path.insert(0, str(Path(__file__).parent / "src"))
+# Always run the card_risk package from this checkout. A hosted server installs the package once,
+# keeps its process alive across redeploys, and only reinstalls when requirements.txt changes.
+# Without this a new app.py could be paired with an old copy of the package: put src/ first on
+# the path, and forget any copy of the package already loaded from somewhere else.
+SRC_DIR = Path(__file__).resolve().parent / "src"
+if str(SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(SRC_DIR))
+loaded = sys.modules.get("card_risk")
+if loaded is not None and SRC_DIR not in Path(loaded.__file__).resolve().parents:
+    for name in [name for name in sys.modules if name == "card_risk" or name.startswith("card_risk.")]:
+        del sys.modules[name]
 
 from card_risk.config import load_config
 from card_risk.simulator.explorer import (
