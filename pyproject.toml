@@ -55,3 +55,7 @@ quote-style = "preserve"
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
 ignore = ["N802"]
+
+[tool.ruff.lint.per-file-ignores]
+# app.py puts src/ on the path before importing the package (see the comment there).
+"app.py" = ["E402"]

@@ -8,12 +8,18 @@ the policy lands among random policies in one economic scenario and how it does 
 all of them. The logic and charts live in card_risk.simulator.explorer.
 '''
 
+import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import streamlit as st
 from matplotlib import font_manager
+
+# Always run the card_risk package from this checkout. A hosted server installs the package once
+# and only reinstalls when requirements.txt changes, so without this line a new app.py could be
+# paired with an old copy of the package.
+sys.path.insert(0, str(Path(__file__).parent / "src"))
 
 from card_risk.config import load_config
 from card_risk.simulator.explorer import (
