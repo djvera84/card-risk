@@ -52,3 +52,19 @@ baselines:
   n_splits: 5
   # Cross validating on every row is slow for the linear model; use the most recent N training rows.
   max_rows: 300000
+
+underwriting:
+  # Ground-truth default process: "linear" (original, close to linear in log-odds) or
+  # "nonlinear" (utilization hinge, DTI x low income, inquiries x delinquencies, thin file).
+  dgp: nonlinear
+
+model_comparison:
+  # Every model's score drives the default credit policy's lines and APRs at this approval rate
+  # (0.68 is what the default policy's 0.90 threshold approves with linear risk), on the same
+  # economic paths (common random numbers). The experiment is repeated on n_portfolios
+  # independent simulated portfolios, with linear and with nonlinear risk.
+  approval_rate: 0.68
+  n_portfolios: 5
+  n_economic_paths: 200
+  seed: 23
+  reference_model: logistic_regression

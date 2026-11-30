@@ -8,16 +8,16 @@ Everything is a tested Python package with a command line pipeline; the notebook
 
 | | Data | Model | Out-of-time result |
 |---|---|---|---|
-| Fraud | 786,363 card transactions (2016), 1.6% fraud | XGBoost on ~100 leak-free history, velocity and account features | ROC AUC **0.84**, PR AUC 0.25; catches **76%** of fraud transactions and **85%** of fraud dollars at the threshold chosen on validation |
-| Underwriting | 200,000 simulated applications over 24 monthly vintages | Monotone-constrained XGBoost vs logistic scorecard | ROC AUC **0.75** (scorecard 0.76, oracle 0.78), calibrated by decile |
-| Credit policy | 50,000 through-the-door applicants, 12 quarters | Loss forecasting + NPV model, Monte Carlo over economies and over policies | Default policy: annualized NCO **3.2%** benign → **6.4%** recession; P(NPV < 0) = **1.8%**, all of it in recessions |
+| Fraud | 786,363 card transactions (2016), 1.6% fraud | XGBoost on ~100 leak-free history, velocity and account features | ROC AUC **0.84**, PR AUC 0.22; catches **76%** of fraud transactions and **85%** of fraud dollars at the threshold chosen on validation |
+| Underwriting | 200,000 simulated applications over 24 monthly vintages | Logistic regression vs random forest vs monotone-constrained XGBoost, compared in AUC and in NPV on 5 simulated portfolios | With nonlinear risk XGBoost wins: AUC **0.821** vs 0.815, worth **+$204k** NPV (2%) over the logistic in 5 of 5 portfolios. With linear risk the logistic wins |
+| Credit policy | 50,000 through-the-door applicants, 12 quarters | Loss forecasting + NPV model, Monte Carlo over economies and over policies | Default policy: annualized NCO **2.3%** benign → **4.5%** recession; no economic path loses money (5th percentile NPV $7.2M) |
 
 ## Credit policy simulator
 
 A credit policy is an **initial credit line and APR for each band** of the underwriting score (deciles of P(no default in 12 months)) plus an **approve/decline threshold** on that score. The simulator books the policy and projects it quarter by quarter:
 
 - **Economy.** Quarter 1 is today. After it, one scenario is drawn (boom 15%, benign 50%, minor recession 25%, recession 10%) that drives unemployment, real GDP growth, CPI and the Case-Shiller home price index, with autocorrelated noise around each path.
-- **Loss forecasting model.** Quarterly PD = the account's baseline PD × a seasoning curve, shifted in log-odds by *lagged* macro drivers: unemployment (lagged one quarter), its 4-quarter change, year-over-year growth of the 2-quarter average Case-Shiller index, 2-quarter average GDP growth and lagged CPI. LGD and revolving balances rise with unemployment.
+- **Loss forecasting model.** Quarterly PD (probability of default) = the account's baseline PD × a seasoning curve, shifted in log-odds by *lagged* macro drivers: unemployment (lagged one quarter), its 4-quarter change, year-over-year growth of the 2-quarter average Case-Shiller index, 2-quarter average GDP growth and lagged CPI. LGD and revolving balances rise with unemployment.
 - **NPV / lifetime value model.** Interest on revolving balances, interchange, fees, rewards, fraud losses net of the fraud model's catch rate, cost of funds (tied to CPI), servicing, charge-offs and attrition, discounted, minus acquisition cost.
 - **Metric suite.** NPV, NPV per account, approval rate, accounts booked, average line, committed exposure, average receivables, revenue, charge-offs, cumulative unit default rate, annualized net charge-off rate, risk-adjusted margin, ROA and breakeven quarter.
 
@@ -60,13 +60,37 @@ Built on the public [Capital One Recruiting data science challenge](https://gith
 
 ## Underwriting model
 
-The transaction data has no application data or default outcomes, so `card_risk.underwriting.simulate` generates an applicant population with a known ground-truth default process: bureau and application attributes (FICO, income, DTI, utilization, inquiries, delinquencies, credit age, housing, channel) driven by a latent creditworthiness factor, non-linear effects, unobserved heterogeneity, and a mild economic drift across vintages. A historical underwriting rule decides who was booked, and **only booked applicants have outcomes**, so the model faces the same selection bias as a real one. FICO is just one bureau input; the policy runs on the model's own score.
+The transaction data has no application data or default outcomes, so `card_risk.underwriting.simulate` generates an applicant population with a known true default risk: bureau and application attributes (FICO, income, DTI, utilization, inquiries, delinquencies, credit age, housing, channel) driven by a latent creditworthiness factor, a hidden random component, and a mild economic drift across vintages. A historical underwriting rule decides who was booked, and **only booked applicants have outcomes**, so the model faces the same selection bias as a real one.
 
-- Out-of-time split by vintage (train 1-16, early stopping 17-18, test 19-24).
-- Monotone constraints (risk can only rise with DTI, utilization, inquiries and delinquencies, and fall with FICO, income and credit age) keep the score sensible when it extrapolates to applicants the old rule declined.
-- The logistic scorecard ties XGBoost because the simulated process is close to linear in log-odds; with that result the simpler scorecard would be the production choice.
+Three models are trained on the booked accounts and tested out of time (train on vintages 1-16, early stopping on 17-18, test on 19-24): **logistic regression**, a **random forest** and **XGBoost**. Both tree models carry monotone constraints, so predicted risk can only rise with DTI, utilization, inquiries and delinquencies and only fall with FICO, income and credit age. The constraints cover the inputs derived from those attributes too, and a test sweeps every attribute to confirm the score never moves the wrong way.
+
+### Is a nonlinear model worth it?
+
+It depends on whether the risk is nonlinear, so the simulation comes in two versions. With **linear** risk, each attribute adds its own separate effect. With **nonlinear** risk (the default), risk rises sharply above 80% utilization, DTI hurts much more at low income, recent inquiries compound recent delinquencies, and a thin credit file amplifies the other risk factors. The booked default rate (5.6%) is the same in both.
+
+`make compare` answers in dollars. Each model's score drives the same credit policy at the same 68% approval rate on the same 200 economic paths, so NPV differences come from the models. The experiment is repeated on 5 independent simulated portfolios (new applicants, retrained models), so the answer does not rest on one draw.
+
+| Model | Linear risk: AUC | Linear risk: NPV vs logistic | Nonlinear risk: AUC | Nonlinear risk: NPV vs logistic |
+|---|---|---|---|---|
+| Logistic regression | **0.758** | | 0.815 | |
+| Random forest | 0.745 | -$283k (wins 0 of 5) | 0.806 | -$69k (wins 1 of 5) |
+| XGBoost | 0.754 | -$134k (wins 0 of 5) | **0.821** | **+$204k** (wins 5 of 5) |
+| True PD (best possible) | 0.780 | +$714k | 0.837 | +$598k |
+
+*Averages over 5 portfolios of about 50,000 applicants (six months of applications). The logistic's mean NPV is $6.3M with linear risk and $10.0M with nonlinear risk. "True PD" scores applicants by their true probability of default, which is only known because the data is simulated; it is a ceiling, not a model.*
+
+![NPV gain by portfolio](docs/images/npv_gain_by_portfolio.png)
+
+- **XGBoost is worth it only when risk is nonlinear.** It then adds about $200k (2% of NPV), a third of what a perfect score would add, and the gain grows from $145k in a boom to $380k in a recession, because ranking mistakes cost more when losses spike.
+- **With linear risk the logistic wins,** and it is the simpler model to explain, so it is the right production choice there.
+- **The random forest never earns its place.**
+- **One run would have misled.** The gain runs from $106k to $354k across portfolios; the direction is stable, the size is not.
+
+The data is synthetic, so the size of the gain depends on how much nonlinearity was built in. Neither tree model was tuned, and every model shares one policy rather than one tuned to its own score.
 
 <img src="docs/images/underwriting_calibration.png" width="45%">
+
+*Calibration of the XGBoost score by decile on the out-of-time vintages.*
 
 ## Project layout
 
@@ -76,8 +100,10 @@ src/card_risk/
   data_utils/            download-if-missing, parse, clean, duplicate detection, out-of-time split
   features/              transaction features (time, customer history, velocity, account, categorical encoder)
   fraud/                 baselines, tuning, training (FraudModel = encoder + XGBoost + threshold), evaluation
-  underwriting/          applicant simulation, features, monotone XGBoost, scoring
-  simulator/             economy, loss model, cash flows, metrics, credit policy, Monte Carlo, CLI
+  underwriting/          applicant simulation (linear or nonlinear risk), features, logistic regression,
+                         random forest, monotone XGBoost, scoring
+  simulator/             economy, loss model, cash flows, metrics, credit policy, Monte Carlo,
+                         model comparison on common economic paths, CLI
   evaluation/            metrics (AUC, Gini, KS, Brier, deciles) and plots shared by all models
 tests/                   pytest suite (leakage, split ordering, duplicates, simulator sanity checks)
 notebooks/               01 fraud exploration and model, 02 underwriting and credit simulator
@@ -91,15 +117,17 @@ make install        # venv + package + dev tools (macOS: brew install libomp for
 make test lint
 
 make fraud          # download data, build features, baselines, train, evaluate  (~10 min)
-make simulator      # simulate applicants, train underwriting model, run both Monte Carlo modes
+make simulator      # simulate applicants, train underwriting models, run both Monte Carlo modes
+make compare        # underwriting models in AUC and NPV on 5 simulated portfolios  (~5 min)
 make notebooks      # execute both notebooks
 ```
 
-Each stage is also a command: `fraud-prepare-data`, `fraud-build-features`, `fraud-baselines`, `fraud-tune`, `fraud-train`, `fraud-evaluate`, `underwriting-simulate`, `underwriting-train`, `credit-simulator`. Outputs go to `data/` and `artifacts/` (models, metrics JSON, figures). To try a different credit policy, edit `simulator:` in a copy of `configs/default.yaml` and run `credit-simulator --config your.yaml`, or use `CreditPolicySimulator` directly as in notebook 02.
+Each stage is also a command: `fraud-prepare-data`, `fraud-build-features`, `fraud-baselines`, `fraud-tune`, `fraud-train`, `fraud-evaluate`, `underwriting-simulate`, `underwriting-train`, `credit-simulator`, `underwriting-model-comparison`. Outputs go to `data/` and `artifacts/` (models, metrics JSON, figures). To try a different credit policy, edit `simulator:` in a copy of `configs/default.yaml` and run `credit-simulator --config your.yaml`, or use `CreditPolicySimulator` directly as in notebook 02.
 
 ## Caveats and next steps
 
 - The underwriting population and the loss model's macro sensitivities are simulated and set by hand, calibrated so losses roughly double in a severe recession as they have in past US downturns. Next: estimate them from public charge-off and macro series.
 - Lines and APRs are fixed at booking; credit line increases, balance build by vintage and repricing are natural extensions.
+- Model comparison: tune the tree models, and tune the policy to each model's score instead of sharing one.
 - Reject inference for the underwriting model, and direct policy optimization (maximize expected NPV subject to a 5th percentile NPV floor) instead of random search.
 - Fraud: merchant-level risk features computed out of time, and a threshold set on dollars and customer friction with the fraud operations team rather than a recall target.

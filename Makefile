@@ -1,7 +1,7 @@
 PYTHON ?= .venv/bin/python
 BIN := $(dir $(PYTHON))
 
-.PHONY: install test lint format data features fraud tune underwriting simulator notebooks all
+.PHONY: install test lint format data features fraud tune underwriting simulator compare notebooks all
 
 install:
 	python3 -m venv .venv
@@ -42,7 +42,12 @@ underwriting:
 simulator: underwriting
 	$(BIN)credit-simulator
 
+# Underwriting models compared in AUC and NPV on 5 simulated portfolios, with linear and
+# with nonlinear risk (~5 min).
+compare:
+	$(BIN)underwriting-model-comparison
+
 notebooks:
 	$(BIN)jupyter nbconvert --to notebook --execute --inplace notebooks/*.ipynb
 
-all: fraud simulator notebooks
+all: fraud simulator compare notebooks

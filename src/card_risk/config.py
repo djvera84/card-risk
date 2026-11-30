@@ -103,6 +103,26 @@ class UnderwritingConfig:
     n_estimators: int = 2000
     early_stopping_rounds: int = 50
     params: dict = field(default_factory=dict)
+    # Ground-truth default process. "linear" is the original process, close to linear in
+    # log-odds. "nonlinear" reshapes it (utilization hinge, DTI x low income, inquiries x
+    # delinquencies, thin file), monotone in the same directions as the model's constraints.
+    dgp: str = "nonlinear"
+
+    def __post_init__(self):
+        if self.dgp not in ("linear", "nonlinear"):
+            raise ValueError(f"underwriting.dgp must be 'linear' or 'nonlinear', got {self.dgp!r}")
+
+
+@dataclass
+class ModelComparisonConfig:
+    # Every model's score drives the same credit policy at this approval rate.
+    approval_rate: float = 0.68
+    # Independent replications (new applicants, retrained models) per risk version, and
+    # economic paths per replication. Every model in a replication faces the same paths.
+    n_portfolios: int = 5
+    n_economic_paths: int = 200
+    seed: int = 23
+    reference_model: str = "logistic_regression"
 
 
 @dataclass
@@ -147,6 +167,7 @@ class Config:
     baselines: BaselinesConfig = field(default_factory=BaselinesConfig)
     underwriting: UnderwritingConfig = field(default_factory=UnderwritingConfig)
     simulator: SimulatorConfig = field(default_factory=SimulatorConfig)
+    model_comparison: ModelComparisonConfig = field(default_factory=ModelComparisonConfig)
 
 
 def load_config(config_path: str | Path | None = None) -> Config:
@@ -172,4 +193,5 @@ def load_config(config_path: str | Path | None = None) -> Config:
         baselines=BaselinesConfig(**raw.get("baselines", {})),
         underwriting=UnderwritingConfig(**raw.get("underwriting", {})),
         simulator=SimulatorConfig(**raw.get("simulator", {})),
+        model_comparison=ModelComparisonConfig(**raw.get("model_comparison", {})),
     )

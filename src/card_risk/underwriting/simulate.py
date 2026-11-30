@@ -23,6 +23,11 @@ logger = get_logger(__name__)
 HOUSING_STATUSES = ["RENT", "MORTGAGE", "OWN"]
 APPLICATION_CHANNELS = ["DIGITAL", "DIRECT_MAIL", "BRANCH"]
 
+# Manual overrides of the historical rule: some passing applicants were declined and some
+# failing applicants were booked.
+OVERRIDE_DECLINE_RATE = 0.03
+OVERRIDE_APPROVE_RATE = 0.05
+
 # Columns that exist only because the data is simulated. Models must never use them.
 GROUND_TRUTH_COLUMNS = [
     "latent_creditworthiness",
@@ -104,15 +109,14 @@ def add_application_attributes(df: pd.DataFrame, rng) -> pd.DataFrame:
     return df
 
 
-def add_true_default_probability(df: pd.DataFrame, rng) -> pd.DataFrame:
+def compute_linear_default_log_odds(df: pd.DataFrame) -> pd.Series:
     '''
-    Ground-truth 12-month probability of default under baseline economic conditions.
-    Includes non-linear terms and an unobserved component the models cannot see.
+    Observable part of the original ("linear") ground-truth log-odds of default: linear
+    terms plus three small step effects. Close to linear in log-odds overall.
     :param df: applicant DataFrame with bureau and application attributes
-    :param rng: numpy Generator
-    :return: df with true_pd_12m
+    :return: log-odds of 12-month default, before unobserved heterogeneity
     '''
-    log_odds = (
+    return (
         -3.3
         - 0.011 * (df["fico_score"] - 690)
         + 1.8 * (df["debt_to_income"] - 0.30)
@@ -128,10 +132,173 @@ def add_true_default_probability(df: pd.DataFrame, rng) -> pd.DataFrame:
         + 0.70 * (df["revolving_utilization"] > 0.90)
         + 0.60 * ((df["debt_to_income"] > 0.45) & (df["fico_score"] < 640))
         + 0.40 * (df["num_credit_inquiries_6m"] >= 4)
-        ##### Unobserved Heterogeneity #####
-        + rng.normal(0, 0.45, len(df))
     )
+
+
+def compute_bureau_risk_index(df: pd.DataFrame) -> pd.Series:
+    '''
+    The bureau part of the linear risk index (FICO, DTI, utilization, inquiries,
+    delinquencies), centred near zero for a typical applicant.
+    :param df: applicant DataFrame
+    :return: Series, higher is riskier
+    '''
+    return (
+        -0.011 * (df["fico_score"] - 690)
+        + 1.8 * (df["debt_to_income"] - 0.30)
+        + 1.1 * (df["revolving_utilization"] - 0.35)
+        + 0.15 * df["num_credit_inquiries_6m"]
+        + 0.40 * df["num_delinquencies_24m"]
+    )
+
+
+def compute_nonlinear_default_log_odds(df: pd.DataFrame) -> pd.Series:
+    '''
+    Observable part of the "nonlinear" ground-truth log-odds of default. Same inputs and
+    roughly the same average effect of each input as the linear process, but the shape
+    changes, so far less of the risk is a sum of separate per-feature effects:
+        - utilization is nearly flat below 80% and rises sharply above it
+        - DTI hurts much more at low income than at high income
+        - recent inquiries and recent delinquencies compound each other
+        - a thin file (short credit age) amplifies the other bureau risk factors
+    Every term is monotone in the direction of UW_MONOTONE_CONSTRAINTS: non-decreasing in
+    DTI, utilization, inquiries and delinquencies, non-increasing in FICO, income and
+    credit age. The intercept is set later by calibration.
+    :param df: applicant DataFrame with bureau and application attributes
+    :return: log-odds of 12-month default, before unobserved heterogeneity and calibration
+    '''
+    utilization = df["revolving_utilization"]
+    dti = df["debt_to_income"]
+    inquiries = df["num_credit_inquiries_6m"]
+    delinquencies = df["num_delinquencies_24m"]
+    months = df["months_since_oldest_tradeline"]
+
+    ##### Utilization Hinge: risk rises sharply above 80% #####
+    utilization_effect = 0.40 * (utilization - 0.35) + 8.0 * np.maximum(utilization - 0.80, 0)
+
+    ##### DTI x Low Income: the same DTI leaves less room to pay at low income #####
+    low_income_weight = sigmoid(-np.log(df["annual_income"] / 40_000) / 0.35)
+    dti_effect = 0.5 * dti + 5.0 * dti * low_income_weight
+
+    ##### Recent Inquiries x Recent Delinquency: credit seeking while already behind #####
+    # Compounds, then saturates (at most +2.5 log-odds) so extreme files stay plausible.
+    inquiry_delinquency_effect = (
+        0.05 * inquiries + 0.15 * delinquencies + 2.5 * np.tanh(0.15 * inquiries * delinquencies)
+    )
+
+    ##### Thin File: a short credit history amplifies the other bureau risk factors #####
+    # The amplified bureau risk is capped at 2, so the term adds at most +4 log-odds.
+    thin_file_weight = np.exp(-months / 36)
+    amplified_risk = np.clip(compute_bureau_risk_index(df), 0, 2.0)
+    credit_age_effect = -0.001 * (months - 150) + 2.0 * thin_file_weight * amplified_risk
+
+    return (
+        -3.3
+        - 0.011 * (df["fico_score"] - 690)
+        + dti_effect
+        + utilization_effect
+        + inquiry_delinquency_effect
+        - 0.30 * np.log(df["annual_income"] / 55_000)
+        + credit_age_effect
+        - 0.03 * df["employment_years"]
+        + 0.20 * (df["housing_status"] == "RENT")
+        + 0.25 * (df["application_channel"] == "DIGITAL")
+        + 0.70 * (df["revolving_utilization"] > 0.90)
+        + 0.60 * ((df["debt_to_income"] > 0.45) & (df["fico_score"] < 640))
+        + 0.40 * (df["num_credit_inquiries_6m"] >= 4)
+    )
+
+
+def compute_observable_default_log_odds(df: pd.DataFrame, dgp: str) -> pd.Series:
+    '''
+    Observable log-odds of default before calibration, for either version of the true risk.
+    :param df: applicant DataFrame
+    :param dgp: "linear" or "nonlinear"
+    :return: log-odds Series
+    '''
+    if dgp == "linear":
+        return compute_linear_default_log_odds(df)
+    if dgp == "nonlinear":
+        return compute_nonlinear_default_log_odds(df)
+    raise ValueError(f"unknown dgp {dgp!r}")
+
+
+def passes_historical_underwriting_rule(df: pd.DataFrame) -> pd.Series:
+    '''
+    The historical rule that decided who was booked (before manual overrides).
+    :param df: applicant DataFrame
+    :return: boolean Series
+    '''
+    return (df["fico_score"] >= 650) & (df["debt_to_income"] < 0.45) & (df["num_delinquencies_24m"] <= 1)
+
+
+def compute_booking_probability(df: pd.DataFrame) -> np.ndarray:
+    '''
+    Probability that the historical rule plus manual overrides books each applicant.
+    :param df: applicant DataFrame
+    :return: array of probabilities
+    '''
+    return np.where(passes_historical_underwriting_rule(df), 1 - OVERRIDE_DECLINE_RATE, OVERRIDE_APPROVE_RATE)
+
+
+def solve_intercept_shift(log_odds: np.ndarray, target_mean_pd: float, weights: np.ndarray) -> float:
+    '''
+    The shift c for which the weighted mean of sigmoid(log_odds + c) equals target_mean_pd,
+    by bisection.
+    :param log_odds: array of log-odds
+    :param target_mean_pd: desired mean probability
+    :param weights: non-negative weight per element
+    :return: c
+    '''
+    low, high = -10.0, 10.0
+    for _ in range(100):
+        mid = (low + high) / 2
+        if np.average(sigmoid(log_odds + mid), weights=weights) < target_mean_pd:
+            low = mid
+        else:
+            high = mid
+    return (low + high) / 2
+
+
+def compute_true_default_log_odds(
+    df: pd.DataFrame, dgp: str, unobserved: np.ndarray
+) -> tuple[pd.Series, float]:
+    '''
+    Ground-truth log-odds of 12-month default under baseline economic conditions.
+    In "nonlinear" mode the intercept is recalibrated so that the expected booked
+    population (each applicant weighted by its booking probability) has the same mean PD
+    as in "linear" mode, so the booked default rate stays where it was. Booking does not
+    depend on PD, so the approval rate of the historical rule is unchanged.
+    :param df: applicant DataFrame with bureau and application attributes
+    :param dgp: "linear" or "nonlinear"
+    :param unobserved: per-applicant unobserved heterogeneity (log-odds)
+    :return: (log-odds Series, intercept shift applied)
+    '''
+    linear = compute_linear_default_log_odds(df) + unobserved
+    if dgp == "linear":
+        return linear, 0.0
+
+    nonlinear = compute_observable_default_log_odds(df, dgp) + unobserved
+    booking_weight = compute_booking_probability(df)
+    target = np.average(sigmoid(linear.to_numpy()), weights=booking_weight)
+    shift = solve_intercept_shift(nonlinear.to_numpy(), target, booking_weight)
+    return nonlinear + shift, shift
+
+
+def add_true_default_probability(df: pd.DataFrame, rng, dgp: str = "linear") -> pd.DataFrame:
+    '''
+    Ground-truth 12-month probability of default under baseline economic conditions,
+    including an unobserved component the models cannot see.
+    :param df: applicant DataFrame with bureau and application attributes
+    :param rng: numpy Generator
+    :param dgp: "linear" (original process) or "nonlinear"
+    :return: df with true_pd_12m
+    '''
+    ##### Unobserved Heterogeneity #####
+    unobserved = rng.normal(0, 0.45, len(df))
+
+    log_odds, shift = compute_true_default_log_odds(df, dgp, unobserved)
     df["true_pd_12m"] = sigmoid(log_odds)
+    df.attrs["intercept_shift"] = shift
     return df
 
 
@@ -162,11 +329,10 @@ def add_historical_decisions_and_outcomes(df: pd.DataFrame, rng) -> pd.DataFrame
     :return: df with is_booked and defaulted_12m
     '''
     n = len(df)
-    passes_rule = (
-        (df["fico_score"] >= 650) & (df["debt_to_income"] < 0.45) & (df["num_delinquencies_24m"] <= 1)
-    )
+    passes_rule = passes_historical_underwriting_rule(df)
     override = rng.random(n)
-    df["is_booked"] = np.where(passes_rule, override > 0.03, override < 0.05).astype(int)
+    booked = np.where(passes_rule, override > OVERRIDE_DECLINE_RATE, override < OVERRIDE_APPROVE_RATE)
+    df["is_booked"] = booked.astype(int)
 
     vintage_drift = 0.25 * np.clip((df["vintage"] - 12) / 12, 0, 1)
     realized_pd = sigmoid(np.log(df["true_pd_12m"] / (1 - df["true_pd_12m"])) + vintage_drift)
@@ -193,7 +359,7 @@ def simulate_applicant_population(config: UnderwritingConfig) -> pd.DataFrame:
     df = add_application_attributes(df, rng)
 
     ##### Ground Truth #####
-    df = add_true_default_probability(df, rng)
+    df = add_true_default_probability(df, rng, config.dgp)
     df = add_account_behavior_demand(df, rng)
 
     ##### Historical Policy and Observed Outcomes #####
@@ -213,9 +379,10 @@ def main(argv=None):
     df.to_parquet(path, index=False)
     booked = df["is_booked"] == 1
     logger.info(
-        "Simulated %d applications, %.1f%% booked, booked default rate %.2f%%, "
+        "Simulated %d applications (%s risk), %.1f%% booked, booked default rate %.2f%%, "
         "through-the-door true PD %.2f%%",
         len(df),
+        config.underwriting.dgp,
         100 * booked.mean(),
         100 * df.loc[booked, "defaulted_12m"].mean(),
         100 * df["true_pd_12m"].mean(),

@@ -1,11 +1,16 @@
 import json
 from pathlib import Path
 
+import joblib
 import numpy as np
 import pandas as pd
 import xgboost as xgb
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
 
-from card_risk.underwriting.features import UW_MONOTONE_CONSTRAINTS, build_underwriting_features
+from card_risk.underwriting.features import MODEL_MONOTONE_CONSTRAINTS, build_underwriting_features
 
 
 def convert_pd_to_underwriting_score(pd_12m) -> np.ndarray:
@@ -31,7 +36,7 @@ class UnderwritingModel:
     def make_classifier(
         params: dict, n_estimators: int, early_stopping_rounds: int, feature_names: list[str]
     ):
-        constraints = tuple(UW_MONOTONE_CONSTRAINTS.get(name, 0) for name in feature_names)
+        constraints = tuple(MODEL_MONOTONE_CONSTRAINTS.get(name, 0) for name in feature_names)
         return xgb.XGBClassifier(
             **{
                 "learning_rate": 0.05,
@@ -80,3 +85,70 @@ class UnderwritingModel:
         with open(model_dir / "metadata.json") as f:
             metadata = json.load(f)
         return cls(classifier, metadata)
+
+
+class LogisticRegressionModel:
+    '''
+    Plain logistic regression on the raw (standardized) model features, missing values
+    filled with 0. The standard benchmark: linear in every feature.
+    '''
+
+    def __init__(self, pipeline: Pipeline | None = None):
+        self.pipeline = pipeline
+
+    def fit(self, df: pd.DataFrame, y) -> "LogisticRegressionModel":
+        '''
+        :param df: applications DataFrame (booked applicants)
+        :param y: 12-month default labels
+        :return: self
+        '''
+        self.pipeline = Pipeline([("scaler", StandardScaler()), ("model", LogisticRegression(max_iter=1000))])
+        # numpy 2 on macOS Accelerate emits spurious matmul overflow warnings here; the fit is fine.
+        with np.errstate(all="ignore"):
+            self.pipeline.fit(build_underwriting_features(df).fillna(0), y)
+        return self
+
+    def predict_pd(self, df: pd.DataFrame) -> np.ndarray:
+        with np.errstate(all="ignore"):
+            return self.pipeline.predict_proba(build_underwriting_features(df).fillna(0))[:, 1]
+
+    def save(self, path: Path) -> None:
+        joblib.dump(self, path)
+
+
+class RandomForestModel:
+    '''
+    Random forest on the model features (missing values filled with 0), with the same
+    monotone constraints as the XGBoost model, so the two tree models differ only in
+    method: averaging many independent trees vs boosting trees that fix each other's errors.
+    '''
+
+    def __init__(self, n_estimators: int = 300, min_samples_leaf: int = 50, random_state: int = 42):
+        self.n_estimators = n_estimators
+        self.min_samples_leaf = min_samples_leaf
+        self.random_state = random_state
+        self.classifier = None
+
+    def fit(self, df: pd.DataFrame, y) -> "RandomForestModel":
+        '''
+        :param df: applications DataFrame (booked applicants)
+        :param y: 12-month default labels
+        :return: self
+        '''
+        X = build_underwriting_features(df).fillna(0)
+        self.classifier = RandomForestClassifier(
+            n_estimators=self.n_estimators,
+            min_samples_leaf=self.min_samples_leaf,
+            max_features="sqrt",
+            monotonic_cst=[MODEL_MONOTONE_CONSTRAINTS.get(name, 0) for name in X.columns],
+            n_jobs=-1,
+            random_state=self.random_state,
+        )
+        self.classifier.fit(X, y)
+        return self
+
+    def predict_pd(self, df: pd.DataFrame) -> np.ndarray:
+        return self.classifier.predict_proba(build_underwriting_features(df).fillna(0))[:, 1]
+
+    def save(self, path: Path) -> None:
+        joblib.dump(self, path)

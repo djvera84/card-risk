@@ -16,9 +16,7 @@ UW_NUM_FEATURES = [
     "employment_years",
     "requested_credit_limit",
     "monthly_income",
-    "monthly_debt_payment",
     "monthly_residual_income",
-    "requested_line_to_income",
     "revolving_balance_to_income",
     "credit_age_years",
     "has_recent_delinquency",
@@ -31,8 +29,8 @@ UW_CAT_FEATURES = {
     "application_channel": APPLICATION_CHANNELS,
 }
 
-# Direction of the relationship with default risk, enforced in the XGBoost model so the
-# score behaves sensibly (and explainably) when it extrapolates to declined applicants.
+# Direction of the relationship between each raw attribute and default risk (+1 riskier as
+# it rises, -1 safer). The simulated true risk follows these directions too.
 UW_MONOTONE_CONSTRAINTS = {
     "fico_score": -1,
     "debt_to_income": 1,
@@ -42,6 +40,27 @@ UW_MONOTONE_CONSTRAINTS = {
     "months_since_oldest_tradeline": -1,
     "annual_income": -1,
 }
+
+# Derived inputs that move with those attributes, constrained in the matching direction.
+# Without these, raising an applicant's income could still raise their predicted risk
+# through monthly_income (a copy of income) even though income itself is constrained.
+# Inputs that rise with one attribute in the risky direction and another in the safe
+# direction (monthly debt payment rises with DTI and with income) have no single right
+# constraint, so they are not model inputs.
+UW_DERIVED_MONOTONE_CONSTRAINTS = {
+    "monthly_income": -1,
+    "monthly_residual_income": -1,
+    "revolving_balance_to_income": 1,
+    "credit_age_years": -1,
+    "has_recent_delinquency": 1,
+    "inquiries_per_tradeline": 1,
+    "is_high_utilization": 1,
+}
+
+# Everything the tree models enforce, so the score moves only in the right direction when a
+# raw attribute changes, which keeps it sensible (and explainable) when it extrapolates
+# to applicants the old rule declined.
+MODEL_MONOTONE_CONSTRAINTS = {**UW_MONOTONE_CONSTRAINTS, **UW_DERIVED_MONOTONE_CONSTRAINTS}
 
 
 def add_affordability_features(df: pd.DataFrame) -> pd.DataFrame:
@@ -53,7 +72,6 @@ def add_affordability_features(df: pd.DataFrame) -> pd.DataFrame:
     df["monthly_income"] = df["annual_income"] / 12
     df["monthly_debt_payment"] = df["debt_to_income"] * df["monthly_income"]
     df["monthly_residual_income"] = df["monthly_income"] - df["monthly_debt_payment"]
-    df["requested_line_to_income"] = df["requested_credit_limit"] / df["annual_income"]
     df["revolving_balance_to_income"] = df["total_revolving_balance"] / df["annual_income"]
     return df
 

@@ -35,6 +35,7 @@ fraud-evaluate = "card_risk.fraud.evaluate:main"
 underwriting-simulate = "card_risk.underwriting.simulate:main"
 underwriting-train = "card_risk.underwriting.train:main"
 credit-simulator = "card_risk.simulator.run:main"
+underwriting-model-comparison = "card_risk.simulator.model_comparison:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

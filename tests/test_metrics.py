@@ -35,3 +35,13 @@ def test_score_deciles_cover_all_rows(rng):
     table = summarize_score_deciles(y, rng.random(1000))
     assert table["n"].sum() == 1000
     assert np.isclose(table["share_of_positives"].sum(), 1.0)
+
+
+def test_decile_calibration_error_is_zero_when_calibrated_and_grows_with_bias(rng):
+    from card_risk.evaluation.metrics import compute_decile_calibration_error
+
+    p = rng.uniform(0.01, 0.5, 200_000)
+    y = (rng.random(len(p)) < p).astype(int)
+    assert compute_decile_calibration_error(y, p) < 0.005
+    # Predictions that are 10 points too high in every decile are off by about 0.10.
+    assert abs(compute_decile_calibration_error(y, p + 0.10) - 0.10) < 0.005

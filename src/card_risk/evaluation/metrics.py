@@ -76,6 +76,19 @@ def compute_binary_classification_metrics(y_true, y_score, threshold: float | No
     return metrics
 
 
+def compute_decile_calibration_error(y_true, y_score, n_bins: int = 10) -> float:
+    '''
+    Average absolute gap between mean predicted and observed rate across score deciles
+    (equal-sized bins, so a plain mean).
+    :param y_true: binary labels
+    :param y_score: predicted probabilities
+    :param n_bins: number of quantile bins
+    :return: mean |predicted - observed|
+    '''
+    table = summarize_score_deciles(y_true, y_score, n_bins)
+    return float((table["mean_predicted"] - table["observed_rate"]).abs().mean())
+
+
 def summarize_score_deciles(y_true, y_score, n_bins: int = 10) -> pd.DataFrame:
     '''
     Rank-ordering / calibration table: observed vs predicted rate by score decile.
