@@ -1,7 +1,7 @@
 PYTHON ?= .venv/bin/python
 BIN := $(dir $(PYTHON))
 
-.PHONY: install test lint format data features fraud tune underwriting simulator compare notebooks all
+.PHONY: install test lint format data features fraud tune underwriting simulator compare dashboard dashboard-data notebooks all
 
 install:
 	python3 -m venv .venv
@@ -11,12 +11,12 @@ test:
 	$(PYTHON) -m pytest -q
 
 lint:
-	$(BIN)ruff check src tests
-	$(BIN)ruff format --check src tests
+	$(BIN)ruff check src tests app.py
+	$(BIN)ruff format --check src tests app.py
 
 format:
-	$(BIN)ruff check --fix src tests
-	$(BIN)ruff format src tests
+	$(BIN)ruff check --fix src tests app.py
+	$(BIN)ruff format src tests app.py
 
 # ---- Fraud model on the transactions data ----
 data:
@@ -46,6 +46,16 @@ simulator: underwriting
 # with nonlinear risk (~5 min).
 compare:
 	$(BIN)underwriting-model-comparison
+
+# Interactive credit policy dashboard in the browser. Builds the scored applicants if needed.
+dashboard:
+	$(BIN)streamlit run app.py
+
+# Refresh the scored applicants bundled with the dashboard (after the underwriting models change).
+dashboard-data: underwriting
+	$(PYTHON) -c "from pathlib import Path; from card_risk.config import load_config; \
+	from card_risk.simulator.explorer import save_dashboard_population; \
+	save_dashboard_population(load_config(), Path('app_assets/scored_applications.parquet'))"
 
 notebooks:
 	$(BIN)jupyter nbconvert --to notebook --execute --inplace notebooks/*.ipynb

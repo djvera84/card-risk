@@ -1,0 +1,26 @@
+# Settings for the credit policy dashboard (make dashboard).
+# The theme follows danieljvera.com: Source Serif headings, Source Sans text, one muted blue accent.
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#2b5a87"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f4f5f7"
+textColor = "#1c2127"
+linkColor = "#2b5a87"
+borderColor = "#e2e5e9"
+font = "sans-serif"
+headingFont = "'Source Serif 4', Georgia, 'Times New Roman', serif"
+headingFontWeights = 600
+metricValueFontSize = "1.9rem"
+metricValueFontWeight = 600
+baseRadius = "4px"
+buttonRadius = "4px"
+
+[theme.sidebar]
+backgroundColor = "#f4f5f7"

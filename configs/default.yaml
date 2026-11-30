@@ -58,6 +58,13 @@ underwriting:
   # "nonlinear" (utilization hinge, DTI x low income, inquiries x delinquencies, thin file).
   dgp: nonlinear
 
+simulator:
+  # Fraud losses net of the fraud model. These are the fraud model's out-of-time test results;
+  # when `make fraud` has been run, its measured values take precedence. Setting them here means
+  # the simulator and the dashboard give the same answers without running the fraud pipeline.
+  fraud_dollars_per_purchase_dollar: 0.024
+  fraud_dollar_recall: 0.85
+
 model_comparison:
   # Every model's score drives the default credit policy's lines and APRs at this approval rate
   # (0.68 is what the default policy's 0.90 threshold approves with linear risk), on the same

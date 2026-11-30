@@ -35,6 +35,12 @@ Monte Carlo is used two ways:
 
 The best policies depend on the economy. In a benign economy they approve more and give the top bands larger lines; in a recession they tighten the threshold and cut lines at the bottom. That is the trade-off the simulator is built to show.
 
+### Try a policy yourself
+
+`make dashboard` opens the simulator in the browser. Pick the underwriting model that scores the applicants, set a credit line and APR for each score decile and an approve threshold, and it shows where your policy lands among 300 random policies in a chosen scenario, and how it does across all four scenarios. It is a demo, not a production system: results are computed on the fly, so each change takes a few seconds.
+
+![Credit policy dashboard](docs/images/dashboard.png)
+
 <details>
 <summary>Economic scenarios and the policy's quarterly projection</summary>
 
@@ -103,8 +109,10 @@ src/card_risk/
   underwriting/          applicant simulation (linear or nonlinear risk), features, logistic regression,
                          random forest, monotone XGBoost, scoring
   simulator/             economy, loss model, cash flows, metrics, credit policy, Monte Carlo,
-                         model comparison on common economic paths, CLI
+                         model comparison on common economic paths, dashboard logic, CLI
   evaluation/            metrics (AUC, Gini, KS, Brier, deciles) and plots shared by all models
+app.py                   Streamlit dashboard on top of the simulator (make dashboard)
+app_assets/              scored applicants and fonts bundled with the dashboard, so it runs without the pipeline
 tests/                   pytest suite (leakage, split ordering, duplicates, simulator sanity checks)
 notebooks/               01 fraud exploration and model, 02 underwriting and credit simulator
 configs/default.yaml     all paths, model parameters, card economics and the default credit policy
@@ -120,6 +128,8 @@ make fraud          # download data, build features, baselines, train, evaluate 
 make simulator      # simulate applicants, train underwriting models, run both Monte Carlo modes
 make compare        # underwriting models in AUC and NPV on 5 simulated portfolios  (~5 min)
 make notebooks      # execute both notebooks
+
+make dashboard      # interactive credit policy dashboard in the browser (works straight after make install)
 ```
 
 Each stage is also a command: `fraud-prepare-data`, `fraud-build-features`, `fraud-baselines`, `fraud-tune`, `fraud-train`, `fraud-evaluate`, `underwriting-simulate`, `underwriting-train`, `credit-simulator`, `underwriting-model-comparison`. Outputs go to `data/` and `artifacts/` (models, metrics JSON, figures). To try a different credit policy, edit `simulator:` in a copy of `configs/default.yaml` and run `credit-simulator --config your.yaml`, or use `CreditPolicySimulator` directly as in notebook 02.
