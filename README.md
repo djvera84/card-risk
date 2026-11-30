@@ -12,6 +12,10 @@ Everything is a tested Python package with a command line pipeline; the notebook
 | Underwriting | 200,000 simulated applications over 24 monthly vintages | Logistic regression vs random forest vs monotone-constrained XGBoost, compared in AUC and in NPV on 5 simulated portfolios | With nonlinear risk XGBoost wins: AUC **0.821** vs 0.815, worth **+$204k** NPV (2%) over the logistic in 5 of 5 portfolios. With linear risk the logistic wins |
 | Credit policy | 50,000 through-the-door applicants, 12 quarters | Loss forecasting + NPV model, Monte Carlo over economies and over policies | Default policy: annualized NCO **2.3%** benign → **4.5%** recession; no economic path loses money (5th percentile NPV $7.2M) |
 
+## How it fits together
+
+![Architecture](docs/architecture.svg)
+
 ## Credit policy simulator
 
 A credit policy is an **initial credit line and APR for each band** of the underwriting score (deciles of P(no default in 12 months)) plus an **approve/decline threshold** on that score. The simulator books the policy and projects it quarter by quarter:
@@ -116,6 +120,7 @@ app_assets/              scored applicants and fonts bundled with the dashboard,
 tests/                   pytest suite (leakage, split ordering, duplicates, simulator sanity checks)
 notebooks/               01 fraud exploration and model, 02 underwriting and credit simulator
 configs/default.yaml     all paths, model parameters, card economics and the default credit policy
+docs/                    figures, and make_architecture.py, which draws the diagram above
 ```
 
 ## Running it
