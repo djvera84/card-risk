@@ -1,0 +1,7 @@
+# Cloudflare Worker behind simulator.danieljvera.com (see worker.js).
+name = "credit-policy-simulator"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = false
+preview_urls = false
+routes = [{ pattern = "simulator.danieljvera.com/*", zone_name = "danieljvera.com" }]

@@ -20,3 +20,6 @@ venv/
 .idea/
 .vscode/
 .DS_Store
+
+# Cloudflare wrangler local cache
+.wrangler/

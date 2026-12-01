@@ -119,6 +119,7 @@ src/card_risk/
   evaluation/            metrics (AUC, Gini, KS, Brier, deciles) and plots shared by all models
 app.py                   Streamlit dashboard on top of the simulator (make dashboard)
 app_assets/              scored applicants and fonts bundled with the dashboard, so it runs without the pipeline
+hosting/cloudflare/      the one-page Cloudflare Worker that serves the live demo at simulator.danieljvera.com
 tests/                   pytest suite (leakage, split ordering, duplicates, simulator sanity checks)
 notebooks/               01 fraud exploration and model, 02 underwriting and credit simulator
 configs/default.yaml     all paths, model parameters, card economics and the default credit policy
