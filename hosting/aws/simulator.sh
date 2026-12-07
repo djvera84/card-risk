@@ -77,10 +77,12 @@ df -h / | sed -n "1,2p"
 '
     ;;
 logs)
+    # matplotlib logs hundreds of "findfont" warnings per page view on Linux (fonts the charts name
+    # as fallbacks are not installed); those lines are left out here.
     run_on_server '
-journalctl -u card-risk-simulator -n 40 --no-pager
+journalctl -u card-risk-simulator -n 20000 --no-pager -o short | grep -v findfont | tail -n 40
 echo
-journalctl -u card-risk-tunnel -n 20 --no-pager
+journalctl -u card-risk-tunnel -n 20 --no-pager -o short
 '
     ;;
 restart-tunnel)
@@ -91,7 +93,7 @@ echo "Tunnel: $(systemctl is-active card-risk-tunnel)"
 '
     ;;
 patch)
-    # The site is offline for about two minutes while the server reboots.
+    # The site is offline for about 20 seconds while the server reboots, then warms up again.
     run_on_server '
 dnf upgrade -y --quiet --releasever=latest
 systemd-run --on-active=10 systemctl reboot

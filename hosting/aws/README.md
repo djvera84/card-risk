@@ -39,7 +39,7 @@ Other commands:
 ```bash
 hosting/aws/simulator.sh status           # services, running commit, memory and disk
 hosting/aws/simulator.sh logs             # the last log lines of the dashboard and the tunnel
-hosting/aws/simulator.sh patch            # operating system updates, then a reboot (about two minutes offline)
+hosting/aws/simulator.sh patch            # operating system updates, then a reboot (about 20 seconds offline)
 hosting/aws/simulator.sh restart-tunnel   # after storing a new tunnel token
 ```
 
