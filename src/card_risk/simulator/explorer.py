@@ -14,6 +14,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import seaborn as sns
+from matplotlib import font_manager
 from matplotlib.figure import Figure
 
 from card_risk.simulator.cashflows import CardEconomics
@@ -40,10 +41,10 @@ SCENARIO_COLORS = {
     "minor_recession": "#c08a3e",
     "recession": "#a8473f",
 }
+# Typefaces for the charts, in order of preference. The dashboard registers Source Sans 3; the
+# last one ships with matplotlib, so it is always there.
+CHART_FONTS = ["Source Sans 3", "Helvetica Neue", "Arial", "DejaVu Sans"]
 CHART_STYLE = {
-    # Named families, not the generic "sans-serif": generic names are resolved when the figure
-    # is drawn, after this style has been restored, and would fall back to the default font.
-    "font.family": ["Source Sans 3", "Helvetica Neue", "Arial", "DejaVu Sans"],
     "font.size": 11,
     "text.color": INK,
     "figure.facecolor": "white",
@@ -69,6 +70,20 @@ CHART_STYLE = {
     "xtick.major.size": 0,
     "ytick.major.size": 0,
 }
+
+
+def get_chart_style() -> dict:
+    '''
+    CHART_STYLE plus the chart typefaces that are installed on this machine.
+    Families are named one by one, not as the generic "sans-serif": a generic name is resolved
+    when the figure is drawn, after this style has been restored, and would fall back to the
+    default font. Naming only installed families also keeps matplotlib from logging a
+    "font not found" warning for every piece of text on a server that lacks some of them.
+    :return: rcParams dict for plt.rc_context
+    '''
+    installed = {font.name for font in font_manager.fontManager.ttflist}
+    return {**CHART_STYLE, "font.family": [name for name in CHART_FONTS if name in installed]}
+
 
 # What a user may choose. The random policies are drawn from the same space, so "all
 # policies" in the dashboard means all policies the user could have entered.
@@ -276,7 +291,7 @@ def render_chart_png(plot_function, *args, dpi: int = 200) -> bytes:
     buffer = io.BytesIO()
     with CHART_LOCK:
         fig = plot_function(*args)
-        with plt.rc_context(CHART_STYLE):
+        with plt.rc_context(get_chart_style()):
             fig.savefig(buffer, format="png", dpi=dpi)
     return buffer.getvalue()
 
@@ -291,7 +306,7 @@ def plot_policy_among_random_policies(df_policies: pd.DataFrame, policy_npv: flo
     '''
     percentile = 100 * (df_policies["npv"] < policy_npv).mean()
     color = SCENARIO_COLORS[scenario]
-    with plt.rc_context(CHART_STYLE):
+    with plt.rc_context(get_chart_style()):
         fig = Figure(figsize=(7, 4.5))
         ax = fig.subplots()
         sns.kdeplot(df_policies["npv"] / 1e6, fill=True, color=color, alpha=0.22, linewidth=1.6, ax=ax)
@@ -327,7 +342,7 @@ def plot_policy_across_scenarios(df_paths: pd.DataFrame):
     :return: matplotlib Figure
     '''
     data = df_paths.assign(npv_millions=df_paths["npv"] / 1e6)
-    with plt.rc_context(CHART_STYLE):
+    with plt.rc_context(get_chart_style()):
         fig = Figure(figsize=(7, 4.5))
         ax = fig.subplots()
         sns.boxplot(
