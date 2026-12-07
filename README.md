@@ -43,7 +43,7 @@ The best policies depend on the economy. In a benign economy they approve more a
 
 ### Try a policy yourself
 
-The simulator runs as a [live demo](https://simulator.danieljvera.com), and `make dashboard` opens the same thing locally. Pick the underwriting model that scores the applicants, set a credit line and APR for each score decile and an approve threshold, and it shows where your policy lands among 300 random policies in a chosen scenario, and how it does across all four scenarios. It is a demo, not a production system: results are computed on the fly, so each change takes a few seconds.
+The simulator runs as a [live demo](https://simulator.danieljvera.com) on a small always-on server ([how it is hosted](hosting/aws/README.md)), and `make dashboard` opens the same thing locally. Pick the underwriting model that scores the applicants, set a credit line and APR for each score decile and an approve threshold, and it shows where your policy lands among 300 random policies in a chosen scenario, and how it does across all four scenarios. It is a demo, not a production system: results are computed on the fly, so each change takes a few seconds.
 
 ![Credit policy dashboard](docs/images/dashboard.png)
 
@@ -120,7 +120,9 @@ src/card_risk/
 app.py                   Streamlit dashboard on top of the simulator (make dashboard)
 app_assets/              scored applicants, fonts and the browser-tab icon bundled with the dashboard, so it runs
                          without the pipeline
-hosting/cloudflare/      the one-page Cloudflare Worker that serves the live demo at simulator.danieljvera.com
+hosting/aws/             the always-on server behind the live demo at simulator.danieljvera.com: Terraform, its
+                         first-boot setup, and the script that updates it (make deploy)
+hosting/cloudflare/      how Cloudflare connects that address to the server, and a fallback page
 tests/                   pytest suite (leakage, split ordering, duplicates, simulator sanity checks)
 notebooks/               01 fraud exploration and model, 02 underwriting and credit simulator
 configs/default.yaml     all paths, model parameters, card economics and the default credit policy
@@ -139,6 +141,7 @@ make compare        # underwriting models in AUC and NPV on 5 simulated portfoli
 make notebooks      # execute both notebooks
 
 make dashboard      # interactive credit policy dashboard in the browser (works straight after make install)
+make deploy         # run the latest pushed commit on the live demo's server (see hosting/aws/README.md)
 ```
 
 Each stage is also a command: `fraud-prepare-data`, `fraud-build-features`, `fraud-baselines`, `fraud-tune`, `fraud-train`, `fraud-evaluate`, `underwriting-simulate`, `underwriting-train`, `credit-simulator`, `underwriting-model-comparison`. Outputs go to `data/` and `artifacts/` (models, metrics JSON, figures). To try a different credit policy, edit `simulator:` in a copy of `configs/default.yaml` and run `credit-simulator --config your.yaml`, or use `CreditPolicySimulator` directly as in notebook 02.

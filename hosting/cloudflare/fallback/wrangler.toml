@@ -1,4 +1,5 @@
-# Cloudflare Worker behind simulator.danieljvera.com (see worker.js).
+# Fallback Cloudflare Worker for simulator.danieljvera.com (see worker.js). Not deployed in normal
+# operation. Deploying it puts it in front of the address, ahead of the server on AWS.
 name = "credit-policy-simulator"
 main = "worker.js"
 compatibility_date = "2026-11-01"

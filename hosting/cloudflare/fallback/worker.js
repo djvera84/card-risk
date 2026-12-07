@@ -1,13 +1,15 @@
-// Serves simulator.danieljvera.com: one page that shows the hosted dashboard in a full-page
-// frame, so visitors stay on this address.
+// Fallback page for simulator.danieljvera.com. It is NOT deployed in normal operation: the address
+// goes to the server on AWS (see ../README.md). Deploy this only if that server is down for a while.
 //
-// Streamlit's free hosting has no custom domains. Its outer page collapses when it is framed,
-// so this page frames the app itself, which Streamlit serves under /~/+/. That path is not
-// documented, so every visit first asks the app's health endpoint whether it is up. If it is
-// not (the app is asleep, or the path has changed), the visitor is redirected to the
-// supported embed address instead, which always works.
+// The page shows the copy of the dashboard on Streamlit Community Cloud in a full-page frame, so
+// visitors stay on this address. Streamlit's free hosting has no custom domains. Its outer page
+// collapses when it is framed, so this page frames the app itself, which Streamlit serves under
+// /~/+/. That path is not documented, so every visit first asks the app's health endpoint whether
+// it is up. If it is not (the app is asleep, or the path has changed), the visitor is redirected
+// to the supported embed address instead, which always works.
 //
-//   cd hosting/cloudflare && wrangler deploy
+//   cd hosting/cloudflare/fallback && wrangler deploy     # take the address over
+//   cd hosting/cloudflare/fallback && wrangler delete     # give it back to the server
 
 const APP = "https://credit-policy-simulator.streamlit.app";
 const FRAME_URL = `${APP}/~/+/?embed=true`;

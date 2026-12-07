@@ -1,7 +1,7 @@
 PYTHON ?= .venv/bin/python
 BIN := $(dir $(PYTHON))
 
-.PHONY: install test lint format data features fraud tune underwriting simulator compare dashboard dashboard-data notebooks all
+.PHONY: install test lint format data features fraud tune underwriting simulator compare dashboard dashboard-data deploy notebooks all
 
 install:
 	python3 -m venv .venv
@@ -11,12 +11,12 @@ test:
 	$(PYTHON) -m pytest -q
 
 lint:
-	$(BIN)ruff check src tests app.py
-	$(BIN)ruff format --check src tests app.py
+	$(BIN)ruff check src tests app.py hosting
+	$(BIN)ruff format --check src tests app.py hosting
 
 format:
-	$(BIN)ruff check --fix src tests app.py
-	$(BIN)ruff format src tests app.py
+	$(BIN)ruff check --fix src tests app.py hosting
+	$(BIN)ruff format src tests app.py hosting
 
 # ---- Fraud model on the transactions data ----
 data:
@@ -56,6 +56,11 @@ dashboard-data: underwriting
 	$(PYTHON) -c "from pathlib import Path; from card_risk.config import load_config; \
 	from card_risk.simulator.explorer import save_dashboard_population; \
 	save_dashboard_population(load_config(), Path('app_assets/scored_applications.parquet'))"
+
+# Run the latest pushed commit of main on the live server behind simulator.danieljvera.com
+# (see hosting/aws/README.md).
+deploy:
+	hosting/aws/simulator.sh deploy
 
 notebooks:
 	$(BIN)jupyter nbconvert --to notebook --execute --inplace notebooks/*.ipynb

@@ -23,3 +23,11 @@ venv/
 
 # Cloudflare wrangler local cache
 .wrangler/
+
+# Terraform (hosting/aws): local state and provider cache stay out of the repo
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+crash.log
+tfplan
