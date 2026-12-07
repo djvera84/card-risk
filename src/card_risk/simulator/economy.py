@@ -89,6 +89,25 @@ ECONOMIC_SCENARIOS = {
 }
 
 
+# No two downturns are the same size or arrive on the same schedule. Each random path therefore
+# draws how far the economy moves and how fast, around the scenario's expected path.
+#   Depth: a shift in unemployment, in points. Its standard deviation is DEPTH_SD_BASE in a
+#          quiet economy and grows by DEPTH_SD_PER_POINT for every point the scenario moves
+#          unemployment, so a recession is far less certain than a benign economy.
+#   Timing: the quarter a downturn peaks in is scaled by a lognormal factor with this sd.
+DEPTH_SD_BASE = 0.3
+DEPTH_SD_PER_POINT = 0.25
+TIMING_SD = 0.2
+
+# When unemployment moves a point more than expected, the other variables move with it in the
+# same proportions as in the recession scenario (weaker growth, lower inflation, falling prices).
+_RECESSION_CHANGES = ECONOMIC_SCENARIOS["recession"].changes
+CO_MOVEMENT_PER_UNEMPLOYMENT_POINT = {
+    variable: _RECESSION_CHANGES[variable] / _RECESSION_CHANGES["unemployment_rate"]
+    for variable in PATH_VARIABLES
+}
+
+
 def get_scenario_shape(shape, quarters_since_start: np.ndarray) -> np.ndarray:
     '''
     Fraction of the scenario's change reached after t quarters.
@@ -140,7 +159,8 @@ def simulate_macro_path(
     :param scenario_name: key of ECONOMIC_SCENARIOS
     :param n_quarters: projection quarters
     :param rng: numpy Generator (required if with_noise)
-    :param with_noise: add AR(1) noise; False gives the scenario's expected path
+    :param with_noise: draw the depth and timing of the scenario and add AR(1) noise;
+                       False gives the scenario's expected path
     :return: DataFrame indexed by quarter 1..n_quarters with levels and lag features
     '''
     scenario = ECONOMIC_SCENARIOS[scenario_name]
@@ -148,10 +168,21 @@ def simulate_macro_path(
     quarter = np.arange(1 - PRE_HISTORY_QUARTERS, n_quarters + 1)
     quarters_since_start = np.clip(quarter - 1, 0, None)
 
+    ##### How Deep and How Fast This Draw Goes #####
+    depth_shift, timing = 0.0, 1.0
+    if with_noise:
+        depth_sd = DEPTH_SD_BASE + DEPTH_SD_PER_POINT * abs(scenario.changes["unemployment_rate"])
+        depth_shift = rng.normal(0, depth_sd)
+        timing = float(np.exp(rng.normal(0, TIMING_SD)))
+
     path = {}
     for variable in PATH_VARIABLES:
-        shape = get_scenario_shape(scenario.shapes[variable], quarters_since_start)
-        values = STARTING_CONDITIONS[variable] + scenario.changes[variable] * shape
+        shape_spec = scenario.shapes[variable]
+        if shape_spec != "persistent":
+            shape_spec = (shape_spec[0], shape_spec[1] * timing)
+        shape = get_scenario_shape(shape_spec, quarters_since_start)
+        change = scenario.changes[variable] + depth_shift * CO_MOVEMENT_PER_UNEMPLOYMENT_POINT[variable]
+        values = STARTING_CONDITIONS[variable] + change * shape
         if with_noise:
             rho, sd = MACRO_NOISE[variable]
             noise = np.zeros(total)

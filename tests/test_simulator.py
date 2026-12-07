@@ -112,3 +112,29 @@ def test_scenarios_order_a_policy_from_boom_to_recession(simulator):
         npv[scenario] = simulator.evaluate(POLICY, expected_path)["npv"]
     assert npv["boom"] > npv["benign"] > npv["minor_recession"] > npv["recession"]
     assert npv["minor_recession"] < npv["benign"] - 0.05 * abs(npv["benign"])
+
+
+def test_random_paths_differ_in_depth_and_timing(rng):
+    # No two downturns are the same: a recession's peak unemployment varies a lot from draw to
+    # draw, a benign economy's very little, and the peak does not always land in the same quarter.
+    def peaks(scenario):
+        paths = [simulate_macro_path(scenario, N_QUARTERS, rng) for _ in range(300)]
+        return (
+            np.array([path["unemployment_rate"].max() for path in paths]),
+            np.array([path["unemployment_rate"].idxmax() for path in paths]),
+        )
+
+    recession_peak, recession_quarter = peaks("recession")
+    benign_peak, _ = peaks("benign")
+    expected_peak = simulate_macro_path("recession", N_QUARTERS, with_noise=False)["unemployment_rate"].max()
+    assert recession_peak.mean() == pytest.approx(expected_peak, abs=0.4)
+    assert 1.0 < recession_peak.std() < 2.2
+    assert benign_peak.std() < 0.6
+    assert len(np.unique(recession_quarter)) >= 3
+
+
+def test_expected_path_has_no_randomness():
+    first = simulate_macro_path("recession", N_QUARTERS, with_noise=False)
+    again = simulate_macro_path("recession", N_QUARTERS, with_noise=False)
+    pd.testing.assert_frame_equal(first, again)
+    assert first["unemployment_rate"].max() == pytest.approx(9.0, abs=0.01)
