@@ -1,105 +1,174 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 640" width="1240" height="640" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 946" width="1240" height="946" role="img" aria-labelledby="t d">
 <title id="t">card-risk architecture</title>
-<desc id="d">Public card transactions feed a fraud model, and simulated applicants feed three underwriting models. Both feed a Monte Carlo credit policy simulator, which produces reports, a model comparison and an interactive dashboard.</desc>
+<desc id="d">Public card transactions feed a fraud model, and synthetic applicants feed three underwriting models. Both feed a Monte Carlo credit policy simulator, which repeats random economic draws to produce a distribution of NPV, shown in reports, a model comparison and a dashboard. The live dashboard runs on an AWS server reached through Cloudflare at simulator.danieljvera.com.</desc>
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#3d4650"/></marker></defs>
-<rect width="1240" height="640" fill="#ffffff"/>
+<rect width="1240" height="946" fill="#ffffff"/>
 <text x="30" y="40" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#1c2127" text-anchor="start">card-risk architecture</text>
-<text x="30" y="62" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#59626e" text-anchor="start">Two models feed a Monte Carlo credit policy simulator. Everything is simulated except the public card transactions.</text>
-<path d="M30,117 V227 A110.0,13 0 0 0 250,227 V117" fill="#dce9f5" stroke="#2b5a87" stroke-width="1.5"/>
-<ellipse cx="140.0" cy="117" rx="110.0" ry="13" fill="#dce9f5" stroke="#2b5a87" stroke-width="1.5"/>
-<text x="140.0" y="156" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#1c2127" text-anchor="middle">Card transactions</text>
-<text x="140.0" y="175" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">786,363 public transactions,</text>
-<text x="140.0" y="191" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">1.6% fraud; downloaded by the</text>
-<text x="140.0" y="207" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">pipeline, not stored here</text>
-<rect x="300" y="115" width="240" height="114" rx="8" fill="#dff0e6" stroke="#3f7d5c" stroke-width="1.5"/>
-<text x="420.0" y="141" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#1c2127" text-anchor="middle">Fraud model</text>
-<text x="420.0" y="158" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#59626e" text-anchor="middle">card_risk.fraud</text>
-<text x="420.0" y="176" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">About 100 leak-free history and</text>
-<text x="420.0" y="192" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">velocity features, then XGBoost;</text>
-<text x="420.0" y="208" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">tested on the most recent month</text>
-<path d="M250,172 L300,172" fill="none" stroke="#3d4650" stroke-width="1.5" marker-end="url(#arrow)"/>
-<path d="M540,172 L660,172" fill="none" stroke="#3d4650" stroke-width="1.5" marker-end="url(#arrow)"/>
-<text x="600.0" y="149" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#59626e" text-anchor="middle">share of fraud</text>
-<text x="600.0" y="163" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#59626e" text-anchor="middle">dollars caught</text>
-<path d="M30,309 V441 A110.0,13 0 0 0 250,441 V309" fill="#dce9f5" stroke="#2b5a87" stroke-width="1.5"/>
-<ellipse cx="140.0" cy="309" rx="110.0" ry="13" fill="#dce9f5" stroke="#2b5a87" stroke-width="1.5"/>
-<text x="140.0" y="348" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#1c2127" text-anchor="middle">Simulated applicants</text>
-<text x="140.0" y="367" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">200,000 applications in 24</text>
-<text x="140.0" y="383" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">monthly vintages. True risk is</text>
-<text x="140.0" y="399" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">known (linear or nonlinear);</text>
-<text x="140.0" y="415" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">only booked ones have outcomes</text>
-<rect x="300" y="305" width="240" height="140" rx="8" fill="#dff0e6" stroke="#3f7d5c" stroke-width="1.5"/>
-<text x="420.0" y="331" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#1c2127" text-anchor="middle">Underwriting models</text>
-<text x="420.0" y="348" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#59626e" text-anchor="middle">card_risk.underwriting</text>
-<text x="420.0" y="366" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">Logistic regression, random forest</text>
-<text x="420.0" y="382" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">and XGBoost, trained on booked</text>
-<text x="420.0" y="398" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">accounts, tested out of time;</text>
-<text x="420.0" y="414" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">tree models keep risk monotone</text>
-<path d="M250,375 L300,375" fill="none" stroke="#3d4650" stroke-width="1.5" marker-end="url(#arrow)"/>
-<path d="M540,375 L660,375" fill="none" stroke="#3d4650" stroke-width="1.5" marker-end="url(#arrow)"/>
-<text x="600.0" y="352" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#59626e" text-anchor="middle">scores for 50,036</text>
-<text x="600.0" y="366" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#59626e" text-anchor="middle">recent applicants</text>
-<rect x="660" y="96" width="270" height="424" rx="8" fill="#ffffff" stroke="#c08a3e" stroke-width="1.5"/>
-<path d="M660,130 V104 Q660,96 668,96 H922 Q930,96 930,104 V130 Z" fill="#c08a3e"/>
-<text x="795.0" y="118" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">Credit policy simulator</text>
-<text x="795.0" y="149" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#59626e" text-anchor="middle">card_risk.simulator</text>
-<rect x="678" y="160" width="234" height="62" rx="8" fill="#fdf6e7" stroke="#c08a3e" stroke-width="1.5"/>
-<text x="795.0" y="181" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1c2127" text-anchor="middle">Credit policy</text>
-<text x="795.0" y="198" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">line and APR per score decile,</text>
-<text x="795.0" y="213" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">plus an approve threshold</text>
-<path d="M795.0,222 L795.0,238" fill="none" stroke="#3d4650" stroke-width="1.5" marker-end="url(#arrow)"/>
-<rect x="678" y="238" width="234" height="62" rx="8" fill="#fdf6e7" stroke="#c08a3e" stroke-width="1.5"/>
-<text x="795.0" y="259" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1c2127" text-anchor="middle">Economy</text>
-<text x="795.0" y="276" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">boom, benign, minor recession or</text>
-<text x="795.0" y="291" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">recession; random macro paths</text>
-<path d="M795.0,300 L795.0,316" fill="none" stroke="#3d4650" stroke-width="1.5" marker-end="url(#arrow)"/>
-<rect x="678" y="316" width="234" height="62" rx="8" fill="#fdf6e7" stroke="#c08a3e" stroke-width="1.5"/>
-<text x="795.0" y="337" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1c2127" text-anchor="middle">Loss forecast</text>
-<text x="795.0" y="354" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">quarterly default probability by</text>
-<text x="795.0" y="369" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">account age and lagged macro</text>
-<path d="M795.0,378 L795.0,394" fill="none" stroke="#3d4650" stroke-width="1.5" marker-end="url(#arrow)"/>
-<rect x="678" y="394" width="234" height="62" rx="8" fill="#fdf6e7" stroke="#c08a3e" stroke-width="1.5"/>
-<text x="795.0" y="415" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1c2127" text-anchor="middle">Cash flows</text>
-<text x="795.0" y="432" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">interest, interchange, losses and</text>
-<text x="795.0" y="447" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">funding give NPV and metrics</text>
-<text x="795.0" y="490" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#59626e" text-anchor="middle" font-style="italic">Decisions use the model's score;</text>
-<text x="795.0" y="505" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#59626e" text-anchor="middle" font-style="italic">outcomes use the true risk.</text>
-<path d="M1000,96 H1220 V208 Q1165.0,190 1110.0,208 T1000,208 Z" fill="#ece6f3" stroke="#6b5a94" stroke-width="1.5"/>
-<text x="1110.0" y="122" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#1c2127" text-anchor="middle">Reports</text>
-<text x="1110.0" y="139" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#59626e" text-anchor="middle">make simulator</text>
-<text x="1110.0" y="157" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">one policy across 1,000 random</text>
-<text x="1110.0" y="173" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">economies; 2,000 random</text>
-<text x="1110.0" y="189" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">policies in each scenario</text>
-<path d="M1000,246 H1220 V358 Q1165.0,340 1110.0,358 T1000,358 Z" fill="#ece6f3" stroke="#6b5a94" stroke-width="1.5"/>
-<text x="1110.0" y="272" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#1c2127" text-anchor="middle">Model comparison</text>
-<text x="1110.0" y="289" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#59626e" text-anchor="middle">make compare</text>
-<text x="1110.0" y="307" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">each model's NPV on the same</text>
-<text x="1110.0" y="323" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">economies, repeated on</text>
-<text x="1110.0" y="339" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">5 simulated portfolios</text>
-<rect x="1000" y="396" width="220" height="124" rx="6" fill="#ece6f3" stroke="#6b5a94" stroke-width="1.5"/>
-<path d="M1000,416 H1220" stroke="#6b5a94" stroke-width="1.5"/>
-<circle cx="1014" cy="406" r="3" fill="#6b5a94"/>
-<circle cx="1026" cy="406" r="3" fill="#6b5a94"/>
-<circle cx="1038" cy="406" r="3" fill="#6b5a94"/>
-<text x="1110.0" y="440" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#1c2127" text-anchor="middle">Dashboard</text>
-<text x="1110.0" y="457" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#59626e" text-anchor="middle">make dashboard</text>
-<text x="1110.0" y="475" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">set a policy; see where it lands</text>
-<text x="1110.0" y="491" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">among random policies and</text>
-<text x="1110.0" y="507" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">across scenarios</text>
-<path d="M930,152 L1000,152" fill="none" stroke="#3d4650" stroke-width="1.5" marker-end="url(#arrow)"/>
-<path d="M930,302 L1000,302" fill="none" stroke="#3d4650" stroke-width="1.5" marker-end="url(#arrow)"/>
-<path d="M930,458 L1000,458" fill="none" stroke="#3d4650" stroke-width="1.5" marker-end="url(#arrow)"/>
-<path d="M30,548 H1210" stroke="#e2e5e9"/>
-<path d="M30,571 V587 A14,5 0 0 0 58,587 V571" fill="#dce9f5" stroke="#2b5a87" stroke-width="1.5"/>
-<ellipse cx="44" cy="571" rx="14" ry="5" fill="#dce9f5" stroke="#2b5a87" stroke-width="1.5"/>
-<text x="68" y="585" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="start">Data</text>
-<rect x="126" y="568" width="34" height="22" rx="6" fill="#dff0e6" stroke="#3f7d5c" stroke-width="1.5"/>
-<text x="170" y="585" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="start">Models</text>
-<rect x="240" y="568" width="34" height="22" rx="6" fill="#fdf6e7" stroke="#c08a3e" stroke-width="1.5"/>
-<text x="284" y="585" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="start">Simulator step</text>
-<path d="M392,568 H426 V587 Q417.5,581 409,587 T392,587 Z" fill="#ece6f3" stroke="#6b5a94" stroke-width="1.5"/>
-<text x="436" y="585" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="start">What you run and see</text>
-<path d="M588,579 L622,579" stroke="#3d4650" stroke-width="1.5" marker-end="url(#arrow)"/>
-<text x="632" y="585" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="start">Data flow</text>
-<text x="30" y="618" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#59626e" text-anchor="start">One tested Python package (src/card_risk). Every stage is a Makefile command, configured by configs/default.yaml. Notebooks: 01 fraud, 02 underwriting and simulator.</text>
+<text x="30" y="62" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#59626e" text-anchor="start">Two sets of machine learning models feed a Monte Carlo credit policy simulator. Everything is synthetic except the public card transactions.</text>
+<text x="30" y="90" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#59626e" text-anchor="start" letter-spacing="1.5">DATA</text>
+<text x="285" y="90" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#59626e" text-anchor="start" letter-spacing="1.5">MACHINE LEARNING MODELS</text>
+<text x="590" y="90" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#59626e" text-anchor="start" letter-spacing="1.5">SIMULATION</text>
+<text x="1000" y="90" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#59626e" text-anchor="start" letter-spacing="1.5">WHAT YOU RUN</text>
+<path d="M30,115 V229 A105.0,13 0 0 0 240,229 V115" fill="#dce9f5" stroke="#2b5a87" stroke-width="1.5"/>
+<ellipse cx="135.0" cy="115" rx="105.0" ry="13" fill="#dce9f5" stroke="#2b5a87" stroke-width="1.5"/>
+<text x="135.0" y="146" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#2b5a87" text-anchor="middle" letter-spacing="1.5">PUBLIC DATA</text>
+<text x="135.0" y="166" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#1c2127" text-anchor="middle">Card transactions</text>
+<text x="135.0" y="185" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">786,363 transactions, 1.6% fraud;</text>
+<text x="135.0" y="201" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">downloaded, not stored here</text>
+<rect x="285" y="115" width="225" height="114" rx="8" fill="#dff0e6" stroke="#3f7d5c" stroke-width="1.5"/>
+<text x="397.5" y="141" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#1c2127" text-anchor="middle">Fraud model</text>
+<text x="397.5" y="158" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#59626e" text-anchor="middle">card_risk.fraud</text>
+<text x="397.5" y="176" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">XGBoost on about 100 leak-free</text>
+<text x="397.5" y="192" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">history and velocity features;</text>
+<text x="397.5" y="208" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">tested on the most recent month</text>
+<path d="M240,172 L285,172" fill="none" stroke="#3d4650" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M510,172 L590,172" fill="none" stroke="#3d4650" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="550.0" y="149" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#59626e" text-anchor="middle">fraud loss</text>
+<text x="550.0" y="163" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#59626e" text-anchor="middle">rate</text>
+<path d="M30,313 V465 A105.0,13 0 0 0 240,465 V313" fill="#dce9f5" stroke="#2b5a87" stroke-width="1.5"/>
+<ellipse cx="135.0" cy="313" rx="105.0" ry="13" fill="#dce9f5" stroke="#2b5a87" stroke-width="1.5"/>
+<text x="135.0" y="344" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#2b5a87" text-anchor="middle" letter-spacing="1.5">SYNTHETIC DATA</text>
+<text x="135.0" y="364" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#1c2127" text-anchor="middle">Applicant database</text>
+<text x="135.0" y="383" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">200,000 simulated applications</text>
+<text x="135.0" y="399" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">in 24 monthly vintages. True risk</text>
+<text x="135.0" y="415" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">is known (linear or nonlinear);</text>
+<text x="135.0" y="431" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">only booked ones have outcomes</text>
+<rect x="285" y="312" width="225" height="156" rx="8" fill="#dff0e6" stroke="#3f7d5c" stroke-width="1.5"/>
+<text x="397.5" y="338" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#1c2127" text-anchor="middle">Underwriting models</text>
+<text x="397.5" y="355" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#59626e" text-anchor="middle">card_risk.underwriting</text>
+<text x="397.5" y="373" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">Logistic regression, random forest</text>
+<text x="397.5" y="389" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">and XGBoost, trained on booked</text>
+<text x="397.5" y="405" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">accounts, tested out of time;</text>
+<text x="397.5" y="421" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">tree models keep risk monotone.</text>
+<text x="397.5" y="437" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">They score 50,036 applicants</text>
+<path d="M240,390 L285,390" fill="none" stroke="#3d4650" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M510,390 L590,390" fill="none" stroke="#3d4650" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="550.0" y="367" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#59626e" text-anchor="middle">applicant</text>
+<text x="550.0" y="381" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#59626e" text-anchor="middle">scores</text>
+<rect x="590" y="100" width="340" height="496" rx="8" fill="#ffffff" stroke="#c08a3e" stroke-width="1.5"/>
+<path d="M590,134 V108 Q590,100 598,100 H922 Q930,100 930,108 V134 Z" fill="#c08a3e"/>
+<text x="760.0" y="122" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">Credit policy simulator</text>
+<text x="760.0" y="153" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#59626e" text-anchor="middle">card_risk.simulator</text>
+<rect x="608" y="162" width="304" height="50" rx="8" fill="#fdf6e7" stroke="#c08a3e" stroke-width="1.5"/>
+<text x="760.0" y="182" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1c2127" text-anchor="middle">Credit policy</text>
+<text x="760.0" y="200" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">line and APR per score decile, approve threshold</text>
+<path d="M760.0,212 L760.0,228" fill="none" stroke="#3d4650" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="602" y="228" width="316" height="250" rx="8" fill="#ffffff" stroke="#c08a3e" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="614" y="247" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#c08a3e" text-anchor="start" letter-spacing="1.5">MONTE CARLO</text>
+<text x="724" y="247" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#59626e" text-anchor="start">repeat for every random draw</text>
+<rect x="616" y="258" width="254" height="50" rx="8" fill="#fdf6e7" stroke="#c08a3e" stroke-width="1.5"/>
+<text x="743.0" y="278" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1c2127" text-anchor="middle">Draw an economy</text>
+<text x="743.0" y="296" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1c2127" text-anchor="middle">one of four scenarios, random macro path</text>
+<rect x="616" y="322" width="254" height="50" rx="8" fill="#fdf6e7" stroke="#c08a3e" stroke-width="1.5"/>
+<text x="743.0" y="342" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1c2127" text-anchor="middle">Forecast losses</text>
+<text x="743.0" y="360" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1c2127" text-anchor="middle">quarterly default rates from the economy</text>
+<rect x="616" y="386" width="254" height="50" rx="8" fill="#fdf6e7" stroke="#c08a3e" stroke-width="1.5"/>
+<text x="743.0" y="406" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1c2127" text-anchor="middle">Project cash flows</text>
+<text x="743.0" y="424" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1c2127" text-anchor="middle">revenue minus losses and costs gives NPV</text>
+<path d="M743.0,308 L743.0,322" fill="none" stroke="#3d4650" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M743.0,372 L743.0,386" fill="none" stroke="#3d4650" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M870,411 L896,411 L896,283 L870,283" fill="none" stroke="#3d4650" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="911" y="347.0" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#59626e" text-anchor="middle" transform="rotate(-90 911 347.0)">next draw</text>
+<text x="760.0" y="452" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#59626e" text-anchor="middle">1,000 random economies for one policy,</text>
+<text x="760.0" y="467" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#59626e" text-anchor="middle">or 2,000 random policies in one economy</text>
+<path d="M760.0,478 L760.0,494" fill="none" stroke="#3d4650" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="608" y="494" width="304" height="56" rx="8" fill="#fdf6e7" stroke="#c08a3e" stroke-width="1.5"/>
+<rect x="624" y="534" width="7" height="6" fill="#c08a3e" opacity="0.75"/>
+<rect x="633" y="527" width="7" height="13" fill="#c08a3e" opacity="0.75"/>
+<rect x="642" y="516" width="7" height="24" fill="#c08a3e" opacity="0.75"/>
+<rect x="651" y="506" width="7" height="34" fill="#c08a3e" opacity="0.75"/>
+<rect x="660" y="512" width="7" height="28" fill="#c08a3e" opacity="0.75"/>
+<rect x="669" y="523" width="7" height="17" fill="#c08a3e" opacity="0.75"/>
+<rect x="678" y="531" width="7" height="9" fill="#c08a3e" opacity="0.75"/>
+<rect x="687" y="536" width="7" height="4" fill="#c08a3e" opacity="0.75"/>
+<path d="M620,540 H700" stroke="#c08a3e" stroke-width="1.2"/>
+<text x="716" y="517" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1c2127" text-anchor="start">NPV distribution</text>
+<text x="716" y="535" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="start">mean, 5th percentile, chance of loss</text>
+<text x="760.0" y="572" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#59626e" text-anchor="middle" font-style="italic">Decisions use the model's score; outcomes use the true risk.</text>
+<path d="M1000,100 H1210 V218 Q1157.5,200 1105.0,218 T1000,218 Z" fill="#ece6f3" stroke="#6b5a94" stroke-width="1.5"/>
+<text x="1105.0" y="126" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#1c2127" text-anchor="middle">Reports</text>
+<text x="1105.0" y="143" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#59626e" text-anchor="middle">make simulator</text>
+<text x="1105.0" y="161" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">one policy across 1,000 random</text>
+<text x="1105.0" y="177" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">economies; 2,000 random</text>
+<text x="1105.0" y="193" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">policies in each scenario</text>
+<path d="M1000,283 H1210 V401 Q1157.5,383 1105.0,401 T1000,401 Z" fill="#ece6f3" stroke="#6b5a94" stroke-width="1.5"/>
+<text x="1105.0" y="309" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#1c2127" text-anchor="middle">Model comparison</text>
+<text x="1105.0" y="326" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#59626e" text-anchor="middle">make compare</text>
+<text x="1105.0" y="344" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">each model's NPV on the same</text>
+<text x="1105.0" y="360" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">economies, repeated on</text>
+<text x="1105.0" y="376" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">5 synthetic portfolios</text>
+<rect x="1000" y="466" width="210" height="130" rx="6" fill="#ece6f3" stroke="#6b5a94" stroke-width="1.5"/>
+<path d="M1000,486 H1210" stroke="#6b5a94" stroke-width="1.5"/>
+<circle cx="1014" cy="476" r="3" fill="#6b5a94"/>
+<circle cx="1026" cy="476" r="3" fill="#6b5a94"/>
+<circle cx="1038" cy="476" r="3" fill="#6b5a94"/>
+<text x="1105.0" y="510" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#1c2127" text-anchor="middle">Dashboard</text>
+<text x="1105.0" y="527" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#59626e" text-anchor="middle">make dashboard</text>
+<text x="1105.0" y="545" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">set a policy; see where it lands</text>
+<text x="1105.0" y="561" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">among random policies and</text>
+<text x="1105.0" y="577" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">across scenarios</text>
+<path d="M930,165 L1000,165" fill="none" stroke="#3d4650" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M930,348 L1000,348" fill="none" stroke="#3d4650" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M930,531 L1000,531" fill="none" stroke="#3d4650" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M30,626 H1210" stroke="#e2e5e9"/>
+<text x="30" y="652" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#59626e" text-anchor="start" letter-spacing="1.5">HOW THE LIVE DEMO IS SERVED</text>
+<text x="262" y="652" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#59626e" text-anchor="start">The dashboard above runs on one small server. Visitors reach it at the same address, with no redirect.</text>
+<rect x="30" y="700" width="190" height="104" rx="6" fill="#f4f5f7" stroke="#59626e" stroke-width="1.5"/>
+<path d="M30,720 H220" stroke="#59626e" stroke-width="1.5"/>
+<circle cx="44" cy="710" r="3" fill="#59626e"/>
+<circle cx="56" cy="710" r="3" fill="#59626e"/>
+<circle cx="68" cy="710" r="3" fill="#59626e"/>
+<text x="125.0" y="744" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#1c2127" text-anchor="middle">Visitor's browser</text>
+<text x="125.0" y="761" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#59626e" text-anchor="middle">simulator.danieljvera.com</text>
+<text x="125.0" y="779" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">the address stays the same</text>
+<path d="M220,752 L270,752" fill="none" stroke="#3d4650" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="245" y="743" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#59626e" text-anchor="middle">HTTPS</text>
+<rect x="270" y="670" width="240" height="164" rx="8" fill="#ffffff" stroke="#d9730d" stroke-width="1.5"/>
+<path d="M270,704 V678 Q270,670 278,670 H502 Q510,670 510,678 V704 Z" fill="#d9730d"/>
+<text x="390.0" y="692" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">Cloudflare</text>
+<text x="390" y="722" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">owns the address, serves HTTPS</text>
+<rect x="288" y="738" width="204" height="78" rx="8" fill="#fdf0e2" stroke="#d9730d" stroke-width="1.5"/>
+<text x="390" y="762" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1c2127" text-anchor="middle">Cloudflare Tunnel</text>
+<text x="390" y="780" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">an encrypted link the server</text>
+<text x="390" y="796" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">opens outward to Cloudflare</text>
+<rect x="570" y="670" width="440" height="164" rx="8" fill="#ffffff" stroke="#232f3e" stroke-width="1.5"/>
+<path d="M570,704 V678 Q570,670 578,670 H1002 Q1010,670 1010,678 V704 Z" fill="#232f3e"/>
+<text x="790.0" y="692" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">AWS (us-east-2), defined in Terraform</text>
+<rect x="588" y="716" width="252" height="104" rx="8" fill="#ffffff" stroke="#232f3e" stroke-width="1.5"/>
+<path d="M510,752 L588,752" fill="none" stroke="#3d4650" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="540" y="743" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#59626e" text-anchor="middle">tunnel</text>
+<text x="714" y="738" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1c2127" text-anchor="middle">EC2 server, always on</text>
+<text x="714" y="756" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#59626e" text-anchor="middle">hosting/aws</text>
+<text x="714" y="774" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">runs the Streamlit dashboard (app.py)</text>
+<text x="714" y="790" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">and the tunnel client; accepts no</text>
+<text x="714" y="806" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">inbound connections and has no SSH</text>
+<path d="M868,728 V808 A62.0,10 0 0 0 992,808 V728" fill="#f4f5f7" stroke="#232f3e" stroke-width="1.5"/>
+<ellipse cx="930.0" cy="728" rx="62.0" ry="10" fill="#f4f5f7" stroke="#232f3e" stroke-width="1.5"/>
+<text x="930.0" y="760" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1c2127" text-anchor="middle">Parameter Store</text>
+<text x="930.0" y="777" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">tunnel token,</text>
+<text x="930.0" y="793" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">encrypted</text>
+<path d="M868,768 L840,768" fill="none" stroke="#3d4650" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="1050" y="700" width="160" height="104" rx="8" fill="#f4f5f7" stroke="#59626e" stroke-width="1.5"/>
+<text x="1130.0" y="726" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#1c2127" text-anchor="middle">GitHub</text>
+<text x="1130.0" y="743" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#59626e" text-anchor="middle">make deploy</text>
+<text x="1130.0" y="761" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">the server pulls the</text>
+<text x="1130.0" y="777" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="middle">latest main</text>
+<path d="M1050,752 L1010,752" fill="none" stroke="#3d4650" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M30,866 H1210" stroke="#e2e5e9"/>
+<path d="M30,885 V901 A14,5 0 0 0 58,901 V885" fill="#dce9f5" stroke="#2b5a87" stroke-width="1.5"/>
+<ellipse cx="44" cy="885" rx="14" ry="5" fill="#dce9f5" stroke="#2b5a87" stroke-width="1.5"/>
+<text x="68" y="899" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="start">Data</text>
+<rect x="118" y="882" width="34" height="22" rx="6" fill="#dff0e6" stroke="#3f7d5c" stroke-width="1.5"/>
+<text x="162" y="899" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="start">Machine learning model</text>
+<rect x="306" y="882" width="34" height="22" rx="6" fill="#fdf6e7" stroke="#c08a3e" stroke-width="1.5"/>
+<text x="350" y="899" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="start">Simulator step</text>
+<rect x="444" y="882" width="34" height="22" rx="6" fill="#ffffff" stroke="#c08a3e" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="488" y="899" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="start">Monte Carlo loop</text>
+<rect x="706" y="882" width="34" height="22" rx="6" fill="#f4f5f7" stroke="#59626e" stroke-width="1.5"/>
+<text x="750" y="899" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="start">Hosting</text>
+<path d="M596,882 H630 V901 Q621.5,895 613,901 T596,901 Z" fill="#ece6f3" stroke="#6b5a94" stroke-width="1.5"/>
+<text x="640" y="899" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="start">Output</text>
+<path d="M804,893 L838,893" stroke="#3d4650" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="848" y="899" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c2127" text-anchor="start">Data flow</text>
+<text x="30" y="930" font-family="'Source Sans 3', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#59626e" text-anchor="start">One tested Python package (src/card_risk). Every stage is a Makefile command, configured by configs/default.yaml. Notebooks: 01 fraud, 02 underwriting and simulator.</text>
 </svg>
