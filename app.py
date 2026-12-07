@@ -61,13 +61,17 @@ ASSETS_DIR = Path(__file__).parent / "app_assets"
 
 # Page chrome in the style of danieljvera.com (colours and fonts are set in .streamlit/config.toml):
 # a slim header with the site name, a readable page width, serif numbers, thin rules, and a
-# sidebar wide enough to show all three columns of the policy table.
+# sidebar wide enough to show all three columns of the policy table. The wider sidebar only applies
+# when it is open on a wide screen, so that it still slides fully out of view on a phone.
 PAGE_STYLE = """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&display=swap');
 .block-container {max-width: 78rem; padding-top: 2.25rem;}
-section[data-testid='stSidebar'] {width: 400px !important; min-width: 400px !important;
-    border-right: 1px solid #e2e5e9;}
+section[data-testid='stSidebar'] {border-right: 1px solid #e2e5e9;}
+@media (min-width: 768px) {
+    section[data-testid='stSidebar'][data-collapsed='false'] {width: 400px !important;
+        min-width: 400px !important;}
+}
 .site-header {display: flex; justify-content: space-between; align-items: baseline;
     border-bottom: 1px solid #e2e5e9; padding-bottom: 0.9rem; margin-bottom: 2.25rem;}
 .site-header a {text-decoration: none;}
@@ -76,6 +80,7 @@ section[data-testid='stSidebar'] {width: 400px !important; min-width: 400px !imp
 .site-header .back {color: #59626e; font-size: 1rem;}
 .lede {color: #59626e; font-size: 1.15rem; line-height: 1.6; max-width: 46rem; margin-bottom: 1.5rem;}
 [data-testid='stMetricLabel'] {color: #59626e;}
+[data-testid='stMetricLabel'] * {white-space: normal !important; overflow: visible !important;}
 .site-footer {border-top: 1px solid #e2e5e9; margin-top: 2.5rem; padding-top: 1rem; color: #59626e;
     font-size: 0.95rem;}
 </style>
@@ -208,15 +213,19 @@ st.markdown(
 df_paths = run_policy(model, threshold, credit_lines, aprs, n_quarters)
 summary = summarize_policy(df_paths)
 
-columns = st.columns(5)
+# Short labels and a wider last column, so nothing is cut off on a laptop screen.
+columns = st.columns([1, 1, 1, 1, 1.4], vertical_alignment="bottom")
 columns[0].metric("Expected NPV", f"${summary['expected_npv'] / 1e6:,.1f}M")
 columns[1].metric("5th percentile NPV", f"${summary['npv_p5'] / 1e6:,.1f}M")
 columns[2].metric("Chance of losing money", f"{summary['prob_npv_negative']:.0%}")
-approval_label = f"Approval rate ({summary['accounts_booked']:,} accounts)"
-columns[3].metric(approval_label, f"{summary['approval_rate']:.0%}")
+columns[3].metric("Approval rate", f"{summary['approval_rate']:.0%}")
 columns[4].metric(
-    "Charge-offs, benign to recession",
+    "Charge-off rate",
     f"{summary['net_charge_off_rate_benign']:.1%} to {summary['net_charge_off_rate_recession']:.1%}",
+)
+st.caption(
+    f"{summary['accounts_booked']:,} accounts approved. The charge-off rate is the yearly net rate, "
+    "from the benign scenario to the recession scenario."
 )
 
 left, right = st.columns(2)
