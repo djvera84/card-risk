@@ -81,7 +81,12 @@ section[data-testid='stSidebar'] {width: 400px !important; min-width: 400px !imp
 </style>
 """
 
-st.set_page_config(page_title="Credit policy simulator | Daniel Joseph Vera", layout="wide")
+# The browser-tab icon is the same "DJV" monogram file that danieljvera.com uses.
+st.set_page_config(
+    page_title="Credit policy simulator | Daniel Joseph Vera",
+    page_icon=str(ASSETS_DIR / "icon.png"),
+    layout="wide",
+)
 st.markdown(PAGE_STYLE, unsafe_allow_html=True)
 # Charts use the same typeface as the page; it is bundled so they look the same on any machine.
 for font_path in sorted((ASSETS_DIR / "fonts").glob("*.ttf")):
