@@ -9,7 +9,7 @@ from card_risk.simulator.economy import ECONOMIC_SCENARIOS, draw_economic_scenar
 from card_risk.simulator.policy import CreditPolicy, CreditPolicySimulator
 
 CREDIT_LINE_GRID = np.array(
-    [500, 750, 1000, 1500, 2000, 2500, 3000, 4000, 5000, 6000, 7500, 9000, 10000, 12500, 15000]
+    [500, 750, 1000, 1500, 2000, 2500, 3000, 4000, 5000, 6000, 7500, 9000, 10000, 12500, 15000, 17500, 20000]
 )
 
 

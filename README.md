@@ -11,8 +11,8 @@ Everything is a tested Python package with a command line pipeline; the notebook
 | | Data | Model | Out-of-time result |
 |---|---|---|---|
 | Fraud | 786,363 card transactions (2016), 1.6% fraud | XGBoost on ~100 leak-free history, velocity and account features | ROC AUC **0.84**, PR AUC 0.22; catches **76%** of fraud transactions and **85%** of fraud dollars at the threshold chosen on validation |
-| Underwriting | 200,000 simulated applications over 24 monthly vintages | Logistic regression vs random forest vs monotone-constrained XGBoost, compared in AUC and in NPV on 5 simulated portfolios | With nonlinear risk XGBoost wins: AUC **0.821** vs 0.815, worth **+$204k** NPV (2%) over the logistic in 5 of 5 portfolios. With linear risk the logistic wins |
-| Credit policy | 50,000 through-the-door applicants, 12 quarters | Loss forecasting + NPV model, Monte Carlo over economies and over policies | Default policy: annualized NCO **2.3%** benign → **4.5%** recession; no economic path loses money (5th percentile NPV $7.2M) |
+| Underwriting | 200,000 simulated applications over 24 monthly vintages | Logistic regression vs random forest vs monotone-constrained XGBoost, compared in AUC and in NPV on 5 simulated portfolios | With nonlinear risk XGBoost wins: AUC **0.821** vs 0.815, worth **+$206k** NPV (2%) over the logistic in 5 of 5 portfolios. With linear risk the logistic wins |
+| Credit policy | 50,000 through-the-door applicants, 12 quarters | Loss forecasting + NPV model, Monte Carlo over economies and over policies | Default policy: NPV **$10.3M** benign, **$8.5M** minor recession, **$3.1M** recession, as annualized NCO goes 2.3% → 4.5%; no economic path loses money |
 
 ## How it fits together
 
@@ -24,10 +24,10 @@ A credit policy is an **initial credit line and APR for each band** of the under
 
 - **Economy.** Quarter 1 is today. After it, one scenario is drawn (boom 15%, benign 50%, minor recession 25%, recession 10%) that drives unemployment, real GDP growth, CPI and the Case-Shiller home price index, with autocorrelated noise around each path.
 - **Loss forecasting model.** Quarterly PD (probability of default) = the account's baseline PD × a seasoning curve, shifted in log-odds by *lagged* macro drivers: unemployment (lagged one quarter), its 4-quarter change, year-over-year growth of the 2-quarter average Case-Shiller index, 2-quarter average GDP growth and lagged CPI. LGD and revolving balances rise with unemployment.
-- **NPV / lifetime value model.** Interest on revolving balances, interchange, fees, rewards, fraud losses net of the fraud model's catch rate, cost of funds (tied to CPI), servicing, charge-offs and attrition, discounted, minus acquisition cost.
+- **NPV / lifetime value model.** Interest on revolving balances, interchange, fees, rewards, fraud losses net of the fraud model's catch rate, cost of funds, servicing, charge-offs and attrition, discounted, minus acquisition cost.
 - **Metric suite.** NPV, NPV per account, approval rate, accounts booked, average line, committed exposure, average receivables, revenue, charge-offs, cumulative unit default rate, annualized net charge-off rate, risk-adjusted margin, ROA and breakeven quarter.
 
-Decisions use the model's score; outcomes come from the true simulated PD, so model error costs money in the simulation the way it does in real life.
+Decisions use the model's score; outcomes come from the true simulated PD, so model error costs money in the simulation the way it does in real life. The funding rate is held at today's level in every scenario: card APRs mostly move with funding costs, so the margin is protected and losses are what separate a good economy from a bad one.
 
 Monte Carlo is used two ways:
 
@@ -85,18 +85,18 @@ It depends on whether the risk is nonlinear, so the simulation comes in two vers
 | Model | Linear risk: AUC | Linear risk: NPV vs logistic | Nonlinear risk: AUC | Nonlinear risk: NPV vs logistic |
 |---|---|---|---|---|
 | Logistic regression | **0.758** | | 0.815 | |
-| Random forest | 0.745 | -$283k (wins 0 of 5) | 0.806 | -$69k (wins 1 of 5) |
-| XGBoost | 0.754 | -$134k (wins 0 of 5) | **0.821** | **+$204k** (wins 5 of 5) |
-| True PD (best possible) | 0.780 | +$714k | 0.837 | +$598k |
+| Random forest | 0.745 | -$292k (wins 0 of 5) | 0.806 | -$74k (wins 1 of 5) |
+| XGBoost | 0.754 | -$135k (wins 0 of 5) | **0.821** | **+$206k** (wins 5 of 5) |
+| True PD (best possible) | 0.780 | +$720k | 0.837 | +$609k |
 
-*Averages over 5 portfolios of about 50,000 applicants (six months of applications). The logistic's mean NPV is $6.3M with linear risk and $10.0M with nonlinear risk. "True PD" scores applicants by their true probability of default, which is only known because the data is simulated; it is a ceiling, not a model.*
+*Averages over 5 portfolios of about 50,000 applicants (six months of applications). The logistic's mean NPV is $5.6M with linear risk and $9.3M with nonlinear risk. "True PD" scores applicants by their true probability of default, which is only known because the data is simulated; it is a ceiling, not a model.*
 
 ![NPV gain by portfolio](docs/images/npv_gain_by_portfolio.png)
 
-- **XGBoost is worth it only when risk is nonlinear.** It then adds about $200k (2% of NPV), a third of what a perfect score would add, and the gain grows from $145k in a boom to $380k in a recession, because ranking mistakes cost more when losses spike.
+- **XGBoost is worth it only when risk is nonlinear.** It then adds about $200k (2% of NPV), a third of what a perfect score would add, and the gain grows from $136k in a boom to $390k in a recession, because ranking mistakes cost more when losses spike.
 - **With linear risk the logistic wins,** and it is the simpler model to explain, so it is the right production choice there.
 - **The random forest never earns its place.**
-- **One run would have misled.** The gain runs from $106k to $354k across portfolios; the direction is stable, the size is not.
+- **One run would have misled.** The gain runs from $113k to $353k across portfolios; the direction is stable, the size is not.
 
 The data is synthetic, so the size of the gain depends on how much nonlinearity was built in. Neither tree model was tuned, and every model shares one policy rather than one tuned to its own score.
 

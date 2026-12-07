@@ -110,9 +110,19 @@ def forecast_spend_multiplier(macro_path: pd.DataFrame) -> np.ndarray:
     return np.clip(1 + 0.03 * (nominal_growth - baseline), 0.7, 1.3)
 
 
+# Annual funding rate in today's economy: a spread over a policy rate that tracks inflation.
+BASELINE_COST_OF_FUNDS = 0.015 + 0.01 * STARTING_CONDITIONS["cpi_inflation"]
+
+
 def forecast_cost_of_funds(macro_path: pd.DataFrame) -> np.ndarray:
     '''
-    Annual funding rate: a spread over a policy rate that tracks inflation.
+    Annual funding rate, held at today's level in every scenario.
+    Most card APRs are variable: they move with the lender's funding rate, so a change in
+    rates passes through to the customer and leaves the margin about where it was. APRs in
+    this model are fixed at booking, so the funding rate is held fixed too. Letting funding
+    get cheaper in a downturn while APRs stayed put would hide most of the extra losses,
+    and would make a boom look worse than a quiet economy.
+    :param macro_path: output of simulate_macro_path
     :return: (n_quarters,) array of annual rates
     '''
-    return np.clip(0.015 + 0.01 * macro_path["cpi_inflation"].to_numpy(), 0.01, 0.10)
+    return np.full(len(macro_path), BASELINE_COST_OF_FUNDS)

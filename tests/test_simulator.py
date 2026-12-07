@@ -91,3 +91,24 @@ def test_monte_carlo_modes(simulator, rng):
         assert np.all(np.diff(policy.apr_by_band) <= 0)
     fixed = simulate_policies_in_fixed_economy(simulator, policies, "recession", N_QUARTERS)
     assert len(fixed) == 15 and (fixed["scenario"] == "recession").all()
+
+
+def test_funding_margin_does_not_move_with_the_economy():
+    from card_risk.simulator.loss_model import forecast_cost_of_funds
+
+    rates = {
+        scenario: forecast_cost_of_funds(simulate_macro_path(scenario, N_QUARTERS, with_noise=False))
+        for scenario in ECONOMIC_SCENARIOS
+    }
+    assert all(np.allclose(rate, rates["benign"]) for rate in rates.values())
+
+
+def test_scenarios_order_a_policy_from_boom_to_recession(simulator):
+    # Losses are the only thing that separates the scenarios' bottom lines, so a worse economy
+    # is worse for the policy, and even a minor recession costs something real.
+    npv = {}
+    for scenario in ECONOMIC_SCENARIOS:
+        expected_path = simulate_macro_path(scenario, N_QUARTERS, with_noise=False)
+        npv[scenario] = simulator.evaluate(POLICY, expected_path)["npv"]
+    assert npv["boom"] > npv["benign"] > npv["minor_recession"] > npv["recession"]
+    assert npv["minor_recession"] < npv["benign"] - 0.05 * abs(npv["benign"])
