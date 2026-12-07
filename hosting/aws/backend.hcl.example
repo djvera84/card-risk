@@ -1,0 +1,6 @@
+# Where Terraform keeps its state. Copy this file to backend.hcl and fill in your own bucket:
+# a private S3 bucket with versioning turned on. backend.hcl is ignored by git.
+bucket       = "<your-state-bucket>"
+key          = "card-risk-simulator/terraform.tfstate"
+region       = "us-east-2"
+use_lockfile = true

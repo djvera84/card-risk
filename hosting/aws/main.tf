@@ -5,12 +5,18 @@
 # Cloudflare sends visitors down that connection. Nothing connects in: the security group has no
 # inbound rules and there is no SSH key. Administration goes through AWS Systems Manager (SSM).
 #
-#   terraform init && terraform apply
+#   terraform init -backend-config=backend.hcl && terraform apply
 #
 # See README.md in this folder for the full steps.
 
 terraform {
-  required_version = ">= 1.5"
+  required_version = ">= 1.10"
+
+  # The state lives in a private, versioned S3 bucket, so it does not depend on one laptop.
+  # The bucket's name is given at init time from backend.hcl, which is not in the repository:
+  #   terraform init -backend-config=backend.hcl
+  backend "s3" {}
+
   required_providers {
     aws = {
       source  = "hashicorp/aws"

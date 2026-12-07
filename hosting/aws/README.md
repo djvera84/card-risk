@@ -17,12 +17,13 @@ visitor  ->  Cloudflare (simulator.danieljvera.com)  ->  Cloudflare Tunnel  ->  
 | File | What it is |
 |---|---|
 | `main.tf`, `variables.tf`, `outputs.tf` | Terraform: the instance, its security group and its permissions |
+| `backend.hcl.example` | Template for `backend.hcl`, which names the S3 bucket that holds the Terraform state |
 | `bootstrap.sh` | Runs once on the server's first boot: installs everything and sets up the two services |
 | `warm_up.py` | Runs on the server after each start of the dashboard: fills its caches |
 | `simulator.sh` | Run from your machine: update the live app, check on it, read its logs, patch it |
 | `store_tunnel_token.sh` | Run from your machine: copies the tunnel's secret token from Cloudflare into AWS |
 
-Terraform keeps its state in this folder (`terraform.tfstate`). The state is ignored by git and exists only on the machine that ran Terraform, so keep that copy.
+Terraform keeps its state in a private S3 bucket with versioning turned on, so it does not depend on one machine. The bucket's name is read from `backend.hcl`, which is ignored by git. To set this up yourself, create such a bucket and copy `backend.hcl.example` to `backend.hcl` with its name.
 
 ## Update the live app
 
@@ -68,7 +69,7 @@ The instance earns CPU credits while idle and spends them when busy. If it ran f
 2. Create the server. It is ready about five minutes after Terraform finishes:
    ```bash
    cd hosting/aws
-   terraform init
+   terraform init -backend-config=backend.hcl
    terraform apply
    ```
 3. Point the address at the tunnel. In the Cloudflare dashboard, under DNS for `danieljvera.com`, the record for `simulator` is a proxied CNAME to `<tunnel id>.cfargotunnel.com`. `wrangler tunnel list` shows the tunnel id. See [`../cloudflare/README.md`](../cloudflare/README.md).
