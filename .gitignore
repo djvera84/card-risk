@@ -6,6 +6,9 @@
 # Local scratch kept out of the repo
 /archive/
 
+# Local working documents
+/output/
+
 # Python
 __pycache__/
 *.py[cod]
